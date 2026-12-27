@@ -1,0 +1,3033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>杋嘻今天吃什么？ · Fanxi’s Little Food Planner</title>
+  <!-- Google Fonts: 圆润中文、韩文与数字字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFF9F2',
+            paper: '#FFFFFF',
+            berry: {
+              50: '#FFF4F6',
+              100: '#FFEBF0',
+              200: '#FFD1DC',
+              300: '#FFA8BC',
+              400: '#FF8DA3',
+              500: '#F4728A',
+              600: '#E25571',
+            },
+            butter: {
+              50: '#FFFDF2',
+              100: '#FFF6D9',
+              200: '#FDEBAE',
+              300: '#F6D072',
+              400: '#EBB848',
+            },
+            matcha: {
+              50: '#F1FBF5',
+              100: '#E6F8EE',
+              300: '#9CE0BA',
+              500: '#6CC496',
+              600: '#4EA577',
+            },
+            cocoa: {
+              900: '#533827',
+              700: '#6E4C36',
+              500: '#8B6A53',
+              300: '#B79985',
+              100: '#F6E6DC',
+            }
+          },
+          fontFamily: {
+            sans: ['"Nunito"', '"Noto Sans SC"', '"Noto Sans KR"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 8px 26px rgba(176, 118, 92, 0.09)',
+            card: '0 6px 20px rgba(176, 118, 92, 0.07)',
+            berry: '0 10px 24px rgba(244, 114, 138, 0.28)',
+            float: '0 14px 36px rgba(120, 74, 52, 0.16)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-cream: #FFF9F2;
+      --surface: #FFFFFF;
+      --border-soft: #F6E6DC;
+      --berry: #F4728A;
+      --berry-light: #FFEBF0;
+      --butter: #F6D072;
+      --matcha: #6CC496;
+      --text-main: #533827;
+      --text-sub: #8B6A53;
+      --text-muted: #B79985;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#EFDFD0 1.1px, transparent 1.1px);
+      background-size: 22px 22px;
+      color: var(--text-main);
+      font-family: "Nunito", "Noto Sans SC", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 美化滚动条 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E9D5C6; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D9BFA9; }
+
+    /* 手账卡片与胶带细节 */
+    .journal-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      box-shadow: 0 8px 26px rgba(176, 118, 92, 0.08);
+      transition: transform 0.28s var(--spring), box-shadow 0.28s ease;
+    }
+    .journal-card-interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(176, 118, 92, 0.13);
+    }
+    .washi-tape {
+      position: relative;
+    }
+    .washi-tape::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 68px;
+      height: 18px;
+      background: rgba(255, 214, 224, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(180, 110, 110, 0.08);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .washi-butter::before {
+      background: rgba(253, 235, 174, 0.72);
+      transform: translateX(-50%) rotate(1.5deg);
+    }
+    .washi-matcha::before {
+      background: rgba(184, 238, 206, 0.72);
+      transform: translateX(-50%) rotate(-1deg);
+    }
+
+    /* 弹性按钮 */
+    .btn-spring {
+      transition: transform 0.22s var(--spring), box-shadow 0.22s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-spring:active {
+      transform: scale(0.94);
+    }
+
+    /* 页面切换柔和动画 */
+    @keyframes pageEnter {
+      0% { opacity: 0; transform: translateY(10px) scale(0.992); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .page-enter {
+      animation: pageEnter 0.32s var(--spring) forwards;
+    }
+
+    /* 杋嘻呼吸与跳跃动画 */
+    @keyframes fanxiBounce {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      30% { transform: translateY(-10px) scale(0.96, 1.05); }
+      55% { transform: translateY(0) scale(1.04, 0.96); }
+      75% { transform: translateY(-4px) scale(0.99, 1.02); }
+    }
+    .fanxi-hop {
+      animation: fanxiBounce 0.65s var(--spring);
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .gentle-float {
+      animation: gentleFloat 3.4s ease-in-out infinite;
+    }
+
+    /* 爱心飘浮 */
+    @keyframes floatHeart {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+      25% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx, 10px), -54px) scale(1.15); }
+    }
+    .floating-heart {
+      position: absolute;
+      pointer-events: none;
+      animation: floatHeart 1s ease-out forwards;
+      z-index: 30;
+    }
+
+    /* 3D 翻牌动画（食物抽签） */
+    .flip-perspective { perspective: 900px; }
+    @keyframes oracleSpin {
+      0% { transform: rotateY(0deg) scale(0.95); }
+      50% { transform: rotateY(180deg) scale(1.04); }
+      100% { transform: rotateY(360deg) scale(0.95); }
+    }
+    .oracle-shuffling {
+      animation: oracleSpin 0.65s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+    @keyframes revealPop {
+      0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+      65% { opacity: 1; transform: scale(1.04) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .reveal-pop {
+      animation: revealPop 0.55s var(--spring) forwards;
+    }
+
+    /* 模态框背景 */
+    .modal-backdrop {
+      background: rgba(83, 56, 39, 0.36);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    /* 隐藏横向滚动条 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-berry-200 selection:text-cocoa-900">
+
+  <!-- 全局根容器 -->
+  <div id="app" class="flex min-h-screen">
+
+    <!-- 桌面端左侧固定侧边栏 (>= 1024px) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-[252px] lg:fixed lg:inset-y-0 lg:left-0 bg-white/90 backdrop-blur-md border-r border-cocoa-100 z-30 shadow-sm">
+      <!-- 品牌 Logo -->
+      <div class="px-5 pt-6 pb-4 flex items-center gap-3 cursor-pointer" onclick="App.navigate('home')">
+        <div id="sidebar-logo-avatar" class="w-12 h-12 rounded-2xl bg-cream border border-cocoa-100 flex items-center justify-center shadow-sm shrink-0 overflow-hidden"></div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold tracking-wider text-berry-500">오늘 뭐 먹지?</div>
+          <h1 class="text-[16px] font-black text-cocoa-900 truncate leading-tight">杋嘻今天吃什么？</h1>
+          <div class="text-[10px] text-cocoa-300 truncate">Fanxi’s Food Planner</div>
+        </div>
+      </div>
+
+      <!-- 导航菜单 -->
+      <nav id="desktop-nav" class="flex-1 px-3 py-3 space-y-1.5 overflow-y-auto"></nav>
+
+      <!-- 底部设置按钮 -->
+      <div class="p-4 border-t border-cocoa-100/80 space-y-2">
+        <button onclick="App.openSettingsModal()" class="w-full btn-spring flex items-center gap-3 px-4 py-3 rounded-2xl bg-cream hover:bg-berry-50 text-cocoa-700 font-bold text-sm border border-cocoa-100">
+          <span class="text-lg">⚙️</span>
+          <span>设置与数据备份</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 移动端顶部粘性标题栏 (< 1024px) -->
+    <header class="lg:hidden fixed top-0 inset-x-0 h-[60px] bg-white/90 backdrop-blur-md border-b border-cocoa-100 z-30 flex items-center justify-between px-4">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="App.navigate('home')">
+        <div id="mobile-header-avatar" class="w-9 h-9 rounded-full bg-cream border border-cocoa-100 flex items-center justify-center overflow-hidden"></div>
+        <div>
+          <div class="text-[15px] font-black text-cocoa-900 leading-none">杋嘻今天吃什么？</div>
+          <div id="mobile-header-subtitle" class="text-[10px] font-bold text-berry-500 mt-0.5">오늘 뭐 먹지?</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="App.navigate('shopping')" class="relative btn-spring w-9 h-9 rounded-xl bg-cream flex items-center justify-center border border-cocoa-100 text-base" title="购物清单">
+          🛒
+          <span id="mobile-shop-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-berry-500 text-white text-[10px] font-black flex items-center justify-center">0</span>
+        </button>
+        <button onclick="App.openSettingsModal()" class="btn-spring w-9 h-9 rounded-xl bg-cream flex items-center justify-center border border-cocoa-100 text-base" title="设置与备份">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="flex-1 lg:pl-[252px] w-full">
+      <div id="main-content" class="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 pt-[76px] pb-[96px] lg:pt-8 lg:pb-12">
+        <!-- 动态渲染 7 个页面 -->
+      </div>
+    </main>
+
+    <!-- 移动端底部固定 5 栏导航栏 (< 1024px) -->
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 h-[68px] bg-white/95 backdrop-blur-md border-t border-cocoa-100 z-30 flex items-center justify-around px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(176,118,92,0.08)]"></nav>
+  </div>
+
+  <!-- 移动端“更多”抽屉菜单 -->
+  <div id="more-drawer" class="hidden fixed inset-0 z-40">
+    <div class="modal-backdrop absolute inset-0" onclick="App.toggleMoreDrawer(false)"></div>
+    <div class="absolute bottom-0 inset-x-0 bg-white rounded-t-[28px] p-5 pb-8 shadow-float border-t border-cocoa-100 page-enter">
+      <div class="w-10 h-1.5 bg-cocoa-100 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🍓</span>
+          <h3 class="font-black text-cocoa-900">更多手账功能</h3>
+        </div>
+        <button onclick="App.toggleMoreDrawer(false)" class="w-8 h-8 rounded-full bg-cream text-cocoa-500 flex items-center justify-center">✕</button>
+      </div>
+      <div id="more-drawer-grid" class="grid grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- 通用模态框容器 -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="modal-backdrop absolute inset-0" onclick="App.closeModal()"></div>
+    <div id="modal-container" class="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-[28px] shadow-float border border-cocoa-100 z-10 page-enter"></div>
+  </div>
+
+  <!-- 杋嘻互动浮动气泡 Toast -->
+  <div id="toast-root" class="fixed top-20 lg:top-6 right-4 z-[60] flex flex-col gap-2.5 pointer-events-none max-w-[320px] w-[calc(100vw-32px)]"></div>
+
+  <!-- 隐藏文件输入框（用于 JSON 备份导入） -->
+  <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" onchange="App.handleImportJSON(event)" />
+
+  <script>
+    /* =====================================================================
+     * 1. 全局常量、分类与默认种子数据
+     * ===================================================================== */
+    const FOOD_CATEGORIES = [
+      '中餐', '韩餐', '日料', '西餐', '快餐', '便利店食品', '外卖',
+      '家常菜', '汤饭类', '面食', '米饭类', '小吃', '甜品', '饮料'
+    ];
+
+    const FRIDGE_CATEGORIES = [
+      '蔬菜', '水果', '肉类', '海鲜', '蛋奶', '主食', '调味料', '冷冻食品', '其他'
+    ];
+
+    const SHELF_LIFE_DEFAULTS = {
+      '蔬菜': 5, '水果': 6, '肉类': 3, '海鲜': 2,
+      '蛋奶': 10, '主食': 7, '调味料': 90, '冷冻食品': 60, '其他': 14
+    };
+
+    const DINING_METHODS = {
+      cook: { label: '自己做', emoji: '🍳', badge: 'bg-matcha-100 text-matcha-600' },
+      takeout: { label: '外卖', emoji: '🛵', badge: 'bg-berry-100 text-berry-600' },
+      dineout: { label: '餐厅', emoji: '🍽️', badge: 'bg-butter-100 text-cocoa-700' }
+    };
+
+    const MEAL_SLOTS = {
+      breakfast: { label: '早餐', emoji: '🌅', color: 'butter' },
+      lunch: { label: '午餐', emoji: '☀️', color: 'berry' },
+      dinner: { label: '晚餐', emoji: '🌙', color: 'matcha' }
+    };
+
+    const CURRENCIES = {
+      CNY: { symbol: '¥', name: '人民币 (¥ CNY)' },
+      KRW: { symbol: '₩', name: '韩元 (₩ KRW)' },
+      USD: { symbol: '$', name: '美元 ($ USD)' }
+    };
+
+    const HOME_GREETINGS = [
+      '早上好！今天也要好好吃饭哦！',
+      '杋嘻今天肚子饿啦，快来选好吃的！',
+      '今天不许只吃零食，要吃正餐！',
+      '纠结的话就交给杋嘻吧！',
+      '今天想吃热乎乎的还是清爽一点的呀？',
+      '认真吃饭的小朋友会有好运气哦🍓'
+    ];
+
+    const ILLUSTRATION_TYPES = [
+      { id: 'rice_bowl', label: '盖饭/米饭' },
+      { id: 'korean_stew', label: '韩式锅/汤' },
+      { id: 'noodles', label: '面食/拉面' },
+      { id: 'sushi', label: '寿司/饭团' },
+      { id: 'pasta', label: '意面/西餐' },
+      { id: 'burger', label: '汉堡/快餐' },
+      { id: 'takeout_box', label: '便当/外卖' },
+      { id: 'fried_chicken', label: '炸鸡/肉类' },
+      { id: 'home_dish', label: '家常小炒' },
+      { id: 'soup', label: '暖心热汤' },
+      { id: 'snack', label: '小吃/点心' },
+      { id: 'dessert', label: '草莓甜品' },
+      { id: 'drink', label: '奶茶/饮品' },
+      { id: 'salad', label: '轻食沙拉' }
+    ];
+
+    // 44 道预置食物库（完整覆盖全部 14 个分类）
+    const PRESET_FOODS = [
+      { id: 'f01', name: '番茄炒蛋盖饭', category: '家常菜', categoriesExtra: ['米饭类', '中餐'], price: 14, tasteTags: ['酸甜', '下饭', '暖心'], temp: 'hot', flavor: 'light', staple: 'rice', diningMethod: 'cook', hasMeat: false, spicy: 'none', filling: 4, difficulty: 1, illustrationType: 'rice_bowl', note: '冰箱常备经典组合，10分钟搞定！', isFavorite: true, ingredients: [{name:'番茄',qty:2,unit:'个'},{name:'鸡蛋',qty:2,unit:'个'},{name:'米饭',qty:1,unit:'碗'}] },
+      { id: 'f02', name: '宫保鸡丁盖饭', category: '中餐', categoriesExtra: ['米饭类', '外卖'], price: 24, tasteTags: ['咸香', '微辣', '花生'], temp: 'hot', flavor: 'heavy', staple: 'rice', diningMethod: 'takeout', hasMeat: true, spicy: 'mild', filling: 4, difficulty: 2, illustrationType: 'rice_bowl', note: '经典川味，酸甜微辣超下饭', isFavorite: false, ingredients: [{name:'鸡胸肉',qty:200,unit:'g'},{name:'花生米',qty:30,unit:'g'},{name:'米饭',qty:1,unit:'碗'}] },
+      { id: 'f03', name: '麻婆豆腐拌饭', category: '中餐', categoriesExtra: ['家常菜', '米饭类'], price: 18, tasteTags: ['麻辣', '嫩滑', '下饭'], temp: 'hot', flavor: 'heavy', staple: 'rice', diningMethod: 'cook', hasMeat: true, spicy: 'spicy', filling: 4, difficulty: 2, illustrationType: 'home_dish', note: '嫩豆腐吸满红油香气', isFavorite: false, ingredients: [{name:'嫩豆腐',qty:1,unit:'盒'},{name:'猪肉末',qty:80,unit:'g'},{name:'米饭',qty:1,unit:'碗'}] },
+      { id: 'f04', name: '韩式泡菜五花肉汤', category: '韩餐', categoriesExtra: ['汤饭类'], price: 32, tasteTags: ['酸辣', '热乎', '浓郁'], temp: 'hot', flavor: 'heavy', staple: 'rice', diningMethod: 'cook', hasMeat: true, spicy: 'spicy', filling: 5, difficulty: 2, illustrationType: 'korean_stew', note: '配一碗白米饭暖到心窝里', isFavorite: true, ingredients: [{name:'泡菜',qty:150,unit:'g'},{name:'五花肉',qty:150,unit:'g'},{name:'嫩豆腐',qty:1,unit:'盒'},{name:'米饭',qty:1,unit:'碗'}] },
+      { id: 'f05', name: '韩式石锅拌饭', category: '韩餐', categoriesExtra: ['米饭类'], price: 30, tasteTags: ['咸甜', '锅巴', '均衡'], temp: 'hot', flavor: 'heavy', staple: 'rice', diningMethod: 'dineout', hasMeat: true, spicy: 'mild', filling: 5, difficulty: 2, illustrationType: 'rice_bowl', note: '溏心蛋拌开超级治愈', isFavorite: true, ingredients: [{name:'米饭',qty:1,unit:'碗'},{name:'鸡蛋',qty:1,unit:'个'},{name:'菠菜',qty:80,unit:'g'},{name:'胡萝卜',qty:50,unit:'g'}] },
+      { id: 'f06', name: '韩式部队锅', category: '韩餐', categoriesExtra: ['汤饭类', '面食'], price: 42, tasteTags: ['芝士', '微辣', '满足'], temp: 'hot', flavor: 'heavy', staple: 'noodle', diningMethod: 'dineout', hasMeat: true, spicy: 'mild', filling: 5, difficulty: 2, illustrationType: 'korean_stew', note: '辛拉面和午餐肉绝配', isFavorite: false, ingredients: [{name:'泡菜',qty:100,unit:'g'},{name:'方便面',qty:1,unit:'包'},{name:'午餐肉',qty:100,unit:'g'}] },
+      { id: 'f07', name: '韩式蜂蜜炸鸡配腌萝卜', category: '韩餐', categoriesExtra: ['外卖', '快餐'], price: 45, tasteTags: ['酥脆', '甜咸', '解馋'], temp: 'hot', flavor: 'heavy', staple: 'other', diningMethod: 'takeout', hasMeat: true, spicy: 'none', filling: 4, difficulty: 3, illustrationType: 'fried_chicken', note: '偶尔放纵一下的快乐餐', isFavorite: true, ingredients: [{name:'鸡翅',qty:6,unit:'个'}] },
+      { id: 'f08', name: '照烧鸡腿饭', category: '日料', categoriesExtra: ['米饭类', '家常菜'], price: 28, tasteTags: ['咸甜', '鲜嫩', '酱香'], temp: 'hot', flavor: 'light', staple: 'rice', diningMethod: 'cook', hasMeat: true, spicy: 'none', filling: 4, difficulty: 2, illustrationType: 'rice_bowl', note: '日式甜甜酱汁小朋友最爱', isFavorite: true, ingredients: [{name:'鸡腿肉',qty:200,unit:'g'},{name:'西兰花',qty:80,unit:'g'},{name:'米饭',qty:1,unit:'碗'}] },
+      { id: 'f09', name: '三文鱼寿司拼盘', category: '日料', categoriesExtra: ['米饭类'], price: 52, tasteTags: ['鲜美', '清爽', '精致'], temp: 'cold', flavor: 'light', staple: 'rice', diningMethod: 'dineout', hasMeat: true, spicy: 'none', filling: 3, difficulty: 3, illustrationType: 'sushi', note: '不想吃热食时的好选择', isFavorite: false, ingredients: [{name:'三文鱼',qty:150,unit:'g'},{name:'米饭',qty:1,unit:'碗'}] },
+      { id: 'f10', name: '日式咖喱猪排饭', category: '日料', categoriesExtra: ['米饭类', '外卖'], price: 32, tasteTags: ['醇厚', '酥脆', '暖心'], temp: 'hot', flavor: 'heavy', staple: 'rice', diningMethod: 'takeout', hasMeat: true, spicy: 'none', filling: 5, difficulty: 2, illustrationType: 'rice_bowl', note: '土豆胡萝卜炖得软软绵绵', isFavorite: false, ingredients: [{name:'土豆',qty:1,unit:'个'},{name:'胡萝卜',qty:1,unit:'根'},{name:'米饭',qty:1,unit:'碗'}] },
+      { id: 'f11', name: '日式豚骨拉面', category: '日料', categoriesExtra: ['面食', '汤饭类'], price: 36, tasteTags: ['浓汤', '溏心蛋', '筋道'], temp: 'hot', flavor: 'heavy', staple: 'noodle', diningMethod: 'dineout', hasMeat: true, spicy: 'none', filling: 5, difficulty: 3, illustrationType: 'noodles', note: '大口吸面的幸福感', isFavorite: false, ingredients: [{name:'拉面',qty:1,unit:'份'},{name:'鸡蛋',qty:1,unit:'个'}] },
+      { id: 'f12', name: '番茄肉酱意大利面', category: '西餐', categoriesExtra: ['面食'], price: 26, tasteTags: ['酸甜', '芝士', '经典'], temp: 'hot', flavor: 'heavy', staple: 'noodle', diningMethod: 'cook', hasMeat: true, spicy: 'none', filling: 4, difficulty: 2, illustrationType: 'pasta', note: '撒上芝士粉香气翻倍', isFavorite: false, ingredients: [{name:'意大利面',qty:120,unit:'g'},{name:'番茄',qty:2,unit:'个'},{name:'牛肉末',qty:100,unit:'g'}] },
+      { id: 'f13', name: '奶油蘑菇培根意面', category: '西餐', categoriesExtra: ['面食'], price: 28, tasteTags: ['奶香', '丝滑', '治愈'], temp: 'hot', flavor: 'heavy', staple: 'noodle', diningMethod: 'cook', hasMeat: true, spicy: 'none', filling: 4, difficulty: 2, illustrationType: 'pasta', note: '浓浓奶香像被云朵抱住', isFavorite: true, ingredients: [{name:'意大利面',qty:120,unit:'g'},{name:'口蘑',qty:100,unit:'g'},{name:'培根',qty:60,unit:'g'},{name:'牛奶',qty:150,unit:'ml'}] },
+      { id: 'f14', name: '牛油果鸡胸肉沙拉', category: '西餐', categoriesExtra: ['家常菜'], price: 22, tasteTags: ['清爽', '低卡', '健康'], temp: 'cold', flavor: 'light', staple: 'other', diningMethod: 'cook', hasMeat: true, spicy: 'none', filling: 3, difficulty: 1, illustrationType: 'salad', note: '轻盈无负担的一餐', isFavorite: false, ingredients: [{name:'牛油果',qty:1,unit:'个'},{name:'鸡胸肉',qty:150,unit:'g'},{name:'生菜',qty:100,unit:'g'}] },
+      { id: 'f15', name: '经典牛肉汉堡套餐', category: '快餐', categoriesExtra: ['西餐', '外卖'], price: 34, tasteTags: ['肉香', '满足', '便捷'], temp: 'hot', flavor: 'heavy', staple: 'other', diningMethod: 'takeout', hasMeat: true, spicy: 'none', filling: 5, difficulty: 1, illustrationType: 'burger', note: '配薯条可乐的快乐', isFavorite: false, ingredients: [{name:'牛肉饼',qty:1,unit:'片'},{name:'汉堡胚',qty:1,unit:'个'}] },
+      { id: 'f16', name: '炸鸡卷+薯饼早餐', category: '快餐', categoriesExtra: ['便利店食品'], price: 16, tasteTags: ['酥脆', '方便', '管饱'], temp: 'hot', flavor: 'heavy', staple: 'other', diningMethod: 'takeout', hasMeat: true, spicy: 'mild', filling: 3, difficulty: 1, illustrationType: 'burger', note: '赶时间时的救命早餐', isFavorite: false, ingredients: [{name:'土豆',qty:1,unit:'个'}] },
+      { id: 'f17', name: '金枪鱼饭团+温牛奶', category: '便利店食品', categoriesExtra: ['米饭类'], price: 12, tasteTags: ['清淡', '方便', '省时'], temp: 'cold', flavor: 'light', staple: 'rice', diningMethod: 'takeout', hasMeat: true, spicy: 'none', filling: 3, difficulty: 1, illustrationType: 'sushi', note: '便利店打工人的温柔早晨', isFavorite: false, ingredients: [{name:'牛奶',qty:1,unit:'盒'},{name:'米饭',qty:1,unit:'碗'}] },
+      { id: 'f18', name: '便利店关东煮拼盘', category: '便利店食品', categoriesExtra: ['汤饭类', '小吃'], price: 18, tasteTags: ['清淡', '热乎', '低卡'], temp: 'hot', flavor: 'light', staple: 'other', diningMethod: 'takeout', hasMeat: true, spicy: 'none', filling: 3, difficulty: 1, illustrationType: 'soup', note: '冬天捧着喝汤超级暖', isFavorite: true, ingredients: [{name:'白萝卜',qty:100,unit:'g'},{name:'鸡蛋',qty:1,unit:'个'}] },
+      { id: 'f19', name: '香葱牛肉拌面', category: '外卖', categoriesExtra: ['面食', '中餐'], price: 24, tasteTags: ['葱香', '筋道', '便捷'], temp: 'hot', flavor: 'heavy', staple: 'noodle', diningMethod: 'takeout', hasMeat: true, spicy: 'none', filling: 4, difficulty: 1, illustrationType: 'noodles', note: '不想动的时候点一份刚刚好', isFavorite: false, ingredients: [{name:'面条',qty:150,unit:'g'},{name:'牛肉',qty:80,unit:'g'}] },
+      { id: 'f20', name: '轻食鸡肉荞麦面盒', category: '外卖', categoriesExtra: ['面食', '便利店食品'], price: 23, tasteTags: ['清爽', '低脂', '省心'], temp: 'cold', flavor: 'light', staple: 'noodle', diningMethod: 'takeout', hasMeat: true, spicy: 'none', filling: 3, difficulty: 1, illustrationType: 'takeout_box', note: '午饭吃完不会犯困', isFavorite: false, ingredients: [{name:'鸡胸肉',qty:120,unit:'g'},{name:'黄瓜',qty:1,unit:'根'}] },
+      { id: 'f21', name: '扬州黄金蛋炒饭', category: '家常菜', categoriesExtra: ['米饭类', '中餐'], price: 12, tasteTags: ['咸香', '快手', '粒粒分明'], temp: 'hot', flavor: 'light', staple: 'rice', diningMethod: 'cook', hasMeat: false, spicy: 'none', filling: 4, difficulty: 1, illustrationType: 'rice_bowl', note: '隔夜米饭的终极归宿', isFavorite: true, ingredients: [{name:'米饭',qty:1,unit:'碗'},{name:'鸡蛋',qty:2,unit:'个'},{name:'香葱',qty:10,unit:'g'}] },
+      { id: 'f22', name: '清炒西兰花虾仁', category: '家常菜', categoriesExtra: ['中餐'], price: 22, tasteTags: ['鲜甜', '清淡', '高蛋白'], temp: 'hot', flavor: 'light', staple: 'other', diningMethod: 'cook', hasMeat: true, spicy: 'none', filling: 3, difficulty: 1, illustrationType: 'home_dish', note: '配色清新好看又健康', isFavorite: false, ingredients: [{name:'西兰花',qty:150,unit:'g'},{name:'虾仁',qty:120,unit:'g'},{name:'大蒜',qty:2,unit:'瓣'}] },
+      { id: 'f23', name: '可乐鸡翅', category: '家常菜', categoriesExtra: ['中餐'], price: 25, tasteTags: ['甜咸', '软糯', '解馋'], temp: 'hot', flavor: 'heavy', staple: 'rice', diningMethod: 'cook', hasMeat: true, spicy: 'none', filling: 4, difficulty: 2, illustrationType: 'fried_chicken', note: '零失败的居家拿手菜', isFavorite: true, ingredients: [{name:'鸡翅',qty:6,unit:'个'},{name:'可乐',qty:1,unit:'罐'}] },
+      { id: 'f24', name: '蒜香黄油虾仁', category: '家常菜', categoriesExtra: ['西餐'], price: 28, tasteTags: ['蒜香', '奶香', '鲜嫩'], temp: 'hot', flavor: 'heavy', staple: 'other', diningMethod: 'cook', hasMeat: true, spicy: 'none', filling: 3, difficulty: 1, illustrationType: 'home_dish', note: '配吐司或米饭都很棒', isFavorite: false, ingredients: [{name:'虾仁',qty:150,unit:'g'},{name:'大蒜',qty:3,unit:'瓣'},{name:'黄油',qty:15,unit:'g'}] },
+      { id: 'f25', name: '番茄鸡蛋汤', category: '汤饭类', categoriesExtra: ['家常菜'], price: 8, tasteTags: ['酸甜', '清淡', '暖胃'], temp: 'hot', flavor: 'light', staple: 'other', diningMethod: 'cook', hasMeat: false, spicy: 'none', filling: 2, difficulty: 1, illustrationType: 'soup', note: '简单快手，晚饭配它好舒服', isFavorite: true, ingredients: [{name:'番茄',qty:1,unit:'个'},{name:'鸡蛋',qty:1,unit:'个'},{name:'香葱',qty:10,unit:'g'}] },
+      { id: 'f26', name: '紫菜蛋花汤', category: '汤饭类', categoriesExtra: ['家常菜'], price: 6, tasteTags: ['鲜美', '清淡', '极速'], temp: 'hot', flavor: 'light', staple: 'other', diningMethod: 'cook', hasMeat: false, spicy: 'none', filling: 2, difficulty: 1, illustrationType: 'soup', note: '5分钟煮好一碗鲜汤', isFavorite: false, ingredients: [{name:'鸡蛋',qty:1,unit:'个'},{name:'紫菜',qty:10,unit:'g'}] },
+      { id: 'f27', name: '排骨玉米萝卜汤', category: '汤饭类', categoriesExtra: ['中餐'], price: 32, tasteTags: ['鲜甜', '滋补', '暖身'], temp: 'hot', flavor: 'light', staple: 'other', diningMethod: 'cook', hasMeat: true, spicy: 'none', filling: 4, difficulty: 2, illustrationType: 'soup', note: '周末慢慢煲一锅好汤', isFavorite: false, ingredients: [{name:'排骨',qty:300,unit:'g'},{name:'玉米',qty:1,unit:'根'},{name:'胡萝卜',qty:1,unit:'根'}] },
+      { id: 'f28', name: '皮蛋瘦肉粥', category: '汤饭类', categoriesExtra: ['中餐', '外卖'], price: 14, tasteTags: ['绵密', '养胃', '咸香'], temp: 'hot', flavor: 'light', staple: 'rice', diningMethod: 'takeout', hasMeat: true, spicy: 'none', filling: 3, difficulty: 2, illustrationType: 'soup', note: '胃不舒服或早上喝超赞', isFavorite: false, ingredients: [{name:'大米',qty:80,unit:'g'},{name:'瘦肉',qty:50,unit:'g'}] },
+      { id: 'f29', name: '兰州热乎乎牛肉面', category: '面食', categoriesExtra: ['中餐', '汤饭类'], price: 20, tasteTags: ['鲜香', '热汤', '筋道'], temp: 'hot', flavor: 'light', staple: 'noodle', diningMethod: 'dineout', hasMeat: true, spicy: 'mild', filling: 5, difficulty: 3, illustrationType: 'noodles', note: '一清二白三红四绿', isFavorite: false, ingredients: [{name:'拉面',qty:1,unit:'份'},{name:'牛肉',qty:60,unit:'g'}] },
+      { id: 'f30', name: '老上海葱油拌面', category: '面食', categoriesExtra: ['家常菜', '中餐'], price: 10, tasteTags: ['葱香', '咸甜', '快手'], temp: 'hot', flavor: 'heavy', staple: 'noodle', diningMethod: 'cook', hasMeat: false, spicy: 'none', filling: 4, difficulty: 1, illustrationType: 'noodles', note: '香味飘满整个厨房', isFavorite: true, ingredients: [{name:'面条',qty:150,unit:'g'},{name:'香葱',qty:30,unit:'g'}] },
+      { id: 'f31', name: '酸辣红薯粉', category: '面食', categoriesExtra: ['小吃', '外卖'], price: 16, tasteTags: ['酸辣', '开胃', 'Q弹'], temp: 'hot', flavor: 'heavy', staple: 'noodle', diningMethod: 'takeout', hasMeat: false, spicy: 'spicy', filling: 4, difficulty: 1, illustrationType: 'noodles', note: '下雨天超想嗦一碗', isFavorite: false, ingredients: [{name:'红薯粉',qty:120,unit:'g'}] },
+      { id: 'f32', name: '台式卤肉饭', category: '米饭类', categoriesExtra: ['中餐', '外卖'], price: 22, tasteTags: ['咸甜', '软糯', '酱香'], temp: 'hot', flavor: 'heavy', staple: 'rice', diningMethod: 'takeout', hasMeat: true, spicy: 'none', filling: 5, difficulty: 2, illustrationType: 'rice_bowl', note: '再加一颗卤蛋完美', isFavorite: false, ingredients: [{name:'五花肉',qty:150,unit:'g'},{name:'鸡蛋',qty:1,unit:'个'},{name:'米饭',qty:1,unit:'碗'}] },
+      { id: 'f33', name: '香菇滑鸡煲仔饭', category: '米饭类', categoriesExtra: ['中餐'], price: 28, tasteTags: ['鲜香', '锅巴', '温暖'], temp: 'hot', flavor: 'light', staple: 'rice', diningMethod: 'dineout', hasMeat: true, spicy: 'none', filling: 5, difficulty: 3, illustrationType: 'rice_bowl', note: '锅底焦焦脆脆最美味', isFavorite: false, ingredients: [{name:'鸡腿肉',qty:150,unit:'g'},{name:'香菇',qty:80,unit:'g'},{name:'米饭',qty:1,unit:'碗'}] },
+      { id: 'f34', name: '鲜肉小笼包', category: '小吃', categoriesExtra: ['中餐'], price: 15, tasteTags: ['多汁', '鲜香', '软萌'], temp: 'hot', flavor: 'light', staple: 'other', diningMethod: 'dineout', hasMeat: true, spicy: 'none', filling: 3, difficulty: 3, illustrationType: 'snack', note: '咬开记得小心烫嘴哦', isFavorite: false, ingredients: [{name:'猪肉',qty:100,unit:'g'}] },
+      { id: 'f35', name: '鸡蛋灌饼', category: '小吃', categoriesExtra: ['快餐'], price: 10, tasteTags: ['酥脆', '咸香', '早餐'], temp: 'hot', flavor: 'heavy', staple: 'other', diningMethod: 'takeout', hasMeat: false, spicy: 'mild', filling: 4, difficulty: 2, illustrationType: 'snack', note: '加里脊和生菜就是幸福', isFavorite: false, ingredients: [{name:'鸡蛋',qty:1,unit:'个'},{name:'生菜',qty:30,unit:'g'}] },
+      { id: 'f36', name: '章鱼小丸子', category: '小吃', categoriesExtra: ['日料'], price: 16, tasteTags: ['木鱼花', '软糯', '酱香'], temp: 'hot', flavor: 'heavy', staple: 'other', diningMethod: 'takeout', hasMeat: true, spicy: 'none', filling: 2, difficulty: 3, illustrationType: 'snack', note: '下午嘴馋的小零食', isFavorite: false, ingredients: [{name:'章鱼',qty:60,unit:'g'}] },
+      { id: 'f37', name: '草莓酸奶松饼', category: '甜品', categoriesExtra: ['西餐'], price: 18, tasteTags: ['草莓', '松软', '甜甜'], temp: 'cold', flavor: 'light', staple: 'other', diningMethod: 'cook', hasMeat: false, spicy: 'none', filling: 3, difficulty: 1, illustrationType: 'dessert', note: '杋嘻最爱的草莓甜点！', isFavorite: true, ingredients: [{name:'草莓',qty:6,unit:'颗'},{name:'酸奶',qty:100,unit:'g'},{name:'鸡蛋',qty:1,unit:'个'}] },
+      { id: 'f38', name: '芒果杨枝甘露', category: '甜品', categoriesExtra: ['饮料'], price: 19, tasteTags: ['果香', '冰爽', '丝滑'], temp: 'cold', flavor: 'light', staple: 'other', diningMethod: 'takeout', hasMeat: false, spicy: 'none', filling: 2, difficulty: 2, illustrationType: 'dessert', note: '满满热带水果的清新', isFavorite: false, ingredients: [{name:'芒果',qty:1,unit:'个'},{name:'牛奶',qty:100,unit:'ml'}] },
+      { id: 'f39', name: '草莓奶油小蛋糕', category: '甜品', categoriesExtra: ['西餐'], price: 24, tasteTags: ['奶油', '草莓', '治愈'], temp: 'cold', flavor: 'light', staple: 'other', diningMethod: 'dineout', hasMeat: false, spicy: 'none', filling: 2, difficulty: 3, illustrationType: 'dessert', note: '奖励辛苦一天的自己', isFavorite: true, ingredients: [{name:'草莓',qty:5,unit:'颗'},{name:'淡奶油',qty:100,unit:'ml'}] },
+      { id: 'f40', name: '黑糖珍珠鲜奶茶', category: '饮料', categoriesExtra: ['甜品', '外卖'], price: 16, tasteTags: ['奶香', 'Q弹', '幸福'], temp: 'cold', flavor: 'heavy', staple: 'other', diningMethod: 'takeout', hasMeat: false, spicy: 'none', filling: 2, difficulty: 1, illustrationType: 'drink', note: '三分糖少冰刚刚好', isFavorite: false, ingredients: [{name:'牛奶',qty:200,unit:'ml'}] },
+      { id: 'f41', name: '冰美式咖啡', category: '饮料', categoriesExtra: ['西餐', '便利店食品'], price: 12, tasteTags: ['清爽', '提神', '微苦'], temp: 'cold', flavor: 'light', staple: 'other', diningMethod: 'takeout', hasMeat: false, spicy: 'none', filling: 1, difficulty: 1, illustrationType: 'drink', note: '韩国人血液里流淌的冰美式', isFavorite: false, ingredients: [] },
+      { id: 'f42', name: '草莓牛奶果昔', category: '饮料', categoriesExtra: ['甜品', '家常菜'], price: 11, tasteTags: ['草莓', '奶香', '粉嫩'], temp: 'cold', flavor: 'light', staple: 'other', diningMethod: 'cook', hasMeat: false, spicy: 'none', filling: 2, difficulty: 1, illustrationType: 'drink', note: '粉粉嫩嫩超级可爱', isFavorite: true, ingredients: [{name:'草莓',qty:5,unit:'颗'},{name:'牛奶',qty:200,unit:'ml'}] },
+      { id: 'f43', name: '吐司鸡蛋三明治', category: '便利店食品', categoriesExtra: ['西餐', '家常菜'], price: 10, tasteTags: ['软嫩', '营养', '早餐'], temp: 'cold', flavor: 'light', staple: 'other', diningMethod: 'cook', hasMeat: false, spicy: 'none', filling: 3, difficulty: 1, illustrationType: 'takeout_box', note: '搭配牛奶开启元气早晨', isFavorite: false, ingredients: [{name:'吐司',qty:2,unit:'片'},{name:'鸡蛋',qty:1,unit:'个'},{name:'生菜',qty:20,unit:'g'}] },
+      { id: 'f44', name: '韩式泡菜炒饭', category: '韩餐', categoriesExtra: ['米饭类', '家常菜'], price: 16, tasteTags: ['酸辣', '香喷喷', '快手'], temp: 'hot', flavor: 'heavy', staple: 'rice', diningMethod: 'cook', hasMeat: true, spicy: 'mild', filling: 4, difficulty: 1, illustrationType: 'rice_bowl', note: '加一片芝士和煎蛋超绝', isFavorite: true, ingredients: [{name:'泡菜',qty:100,unit:'g'},{name:'米饭',qty:1,unit:'碗'},{name:'鸡蛋',qty:1,unit:'个'}] }
+    ];
+
+    // 12 道「杋嘻推荐菜谱」
+    const PRESET_RECIPES = [
+      { id: 'r01', isPreset: true, name: '番茄炒蛋盖饭', category: '家常菜', time: 12, cost: 10, tasteTags: ['酸甜', '快手', '下饭'], illustrationType: 'rice_bowl', isFavorite: true,
+        ingredients: [{name:'番茄',qty:2,unit:'个'},{name:'鸡蛋',qty:2,unit:'个'},{name:'米饭',qty:1,unit:'碗'},{name:'香葱',qty:10,unit:'g'}],
+        steps: ['番茄切块，鸡蛋加少许盐打散备用。','热锅少油，倒入蛋液炒至凝固松软后盛出。','留底油放入番茄块翻炒，压出浓郁番茄汁，加一小勺糖和盐。','倒回鸡蛋翻拌均匀，浇在热腾腾的白米饭上，撒葱花开吃！'] },
+      { id: 'r02', isPreset: true, name: '黄金蛋炒饭', category: '米饭类', time: 8, cost: 8, tasteTags: ['咸香', '简单', '治愈'], illustrationType: 'rice_bowl', isFavorite: false,
+        ingredients: [{name:'米饭',qty:1,unit:'碗'},{name:'鸡蛋',qty:2,unit:'个'},{name:'香葱',qty:10,unit:'g'}],
+        steps: ['隔夜米饭提前用勺子压散。','蛋液先下锅滑散炒熟，或者直接拌入米饭裹匀。','中火翻炒至米粒在锅里微微跳动。','加适量生抽和少许盐调味，撒上翠绿葱花即可出锅。'] },
+      { id: 'r03', isPreset: true, name: '暖心番茄鸡蛋汤', category: '汤饭类', time: 10, cost: 6, tasteTags: ['清淡', '暖胃', '低卡'], illustrationType: 'soup', isFavorite: false,
+        ingredients: [{name:'番茄',qty:1,unit:'个'},{name:'鸡蛋',qty:1,unit:'个'},{name:'香葱',qty:10,unit:'g'}],
+        steps: ['番茄切小丁，锅内少量油煸炒出红油汤汁。','加入两碗清水大火煮沸。','转小火绕圈淋入打散的蛋液，静置3秒形成漂亮蛋花。','加盐和两滴香油，撒葱花关火。'] },
+      { id: 'r04', isPreset: true, name: '韩式泡菜豆腐汤', category: '韩餐', time: 18, cost: 18, tasteTags: ['酸辣', '热乎', '满足'], illustrationType: 'korean_stew', isFavorite: true,
+        ingredients: [{name:'泡菜',qty:150,unit:'g'},{name:'嫩豆腐',qty:1,unit:'盒'},{name:'五花肉',qty:100,unit:'g'},{name:'米饭',qty:1,unit:'碗'}],
+        steps: ['五花肉切片下锅煸出油脂，放入泡菜翻炒出香味。','加入适量泡菜汁和清水煮开。','放入切块的嫩豆腐煮5分钟，根据口味加少许生抽或辣椒粉。','最后可打入一颗鸡蛋，配米饭超级治愈！'] },
+      { id: 'r05', isPreset: true, name: '日式照烧鸡腿饭', category: '日料', time: 20, cost: 18, tasteTags: ['咸甜', '鲜嫩', '酱香'], illustrationType: 'rice_bowl', isFavorite: true,
+        ingredients: [{name:'鸡腿肉',qty:200,unit:'g'},{name:'西兰花',qty:80,unit:'g'},{name:'米饭',qty:1,unit:'碗'}],
+        steps: ['照烧汁比例：2勺生抽+1勺料酒+1勺蜂蜜+半勺老抽+2勺清水。','鸡腿肉去骨皮朝下中火煎至金黄酥脆。','倒入照烧汁盖盖小火焖煮4分钟至收汁浓稠。','切块摆在米饭上，配焯熟的西兰花并淋上酱汁。'] },
+      { id: 'r06', isPreset: true, name: '奶油蘑菇培根意面', category: '西餐', time: 18, cost: 20, tasteTags: ['奶香', '丝滑', '治愈'], illustrationType: 'pasta', isFavorite: false,
+        ingredients: [{name:'意大利面',qty:120,unit:'g'},{name:'口蘑',qty:100,unit:'g'},{name:'培根',qty:60,unit:'g'},{name:'牛奶',qty:150,unit:'ml'}],
+        steps: ['水开加盐煮意面约8分钟，捞出备用。','培根煎香，下入切片口蘑炒软。','倒入牛奶小火煮至微稠，放入意面拌匀。','加盐和现磨黑胡椒调味，奶香浓郁超好吃！'] },
+      { id: 'r07', isPreset: true, name: '老上海葱油拌面', category: '面食', time: 15, cost: 8, tasteTags: ['葱香', '咸甜', '快手'], illustrationType: 'noodles', isFavorite: false,
+        ingredients: [{name:'面条',qty:150,unit:'g'},{name:'香葱',qty:30,unit:'g'}],
+        steps: ['香葱洗净擦干切段，冷油下锅小火慢熬至微焦出香。','加入2勺生抽、1勺老抽、1勺白糖熬出泡泡后关火。','煮熟面条沥干水分，浇上2勺葱油酱汁拌匀即可。'] },
+      { id: 'r08', isPreset: true, name: '零失败可乐鸡翅', category: '家常菜', time: 25, cost: 20, tasteTags: ['甜咸', '软糯', '下饭'], illustrationType: 'fried_chicken', isFavorite: false,
+        ingredients: [{name:'鸡翅',qty:6,unit:'个'},{name:'可乐',qty:1,unit:'罐'}],
+        steps: ['鸡翅两面划刀，冷水下锅焯水后擦干表面水分。','少油煎至两面金黄，倒入可乐没过鸡翅，加1勺生抽。','大火煮开转小火焖煮12分钟，最后大火收汁至发亮。'] },
+      { id: 'r09', isPreset: true, name: '紫菜蛋花汤', category: '汤饭类', time: 5, cost: 4, tasteTags: ['鲜美', '极速', '清淡'], illustrationType: 'soup', isFavorite: false,
+        ingredients: [{name:'紫菜',qty:10,unit:'g'},{name:'鸡蛋',qty:1,unit:'个'},{name:'香葱',qty:10,unit:'g'}],
+        steps: ['紫菜撕碎放入碗中，加少许盐、虾皮和香油。','锅中水烧开后关小火，缓缓倒入蛋液。','蛋花浮起即可倒入紫菜碗中，撒上葱花。'] },
+      { id: 'r10', isPreset: true, name: '蒜香黄油虾仁', category: '家常菜', time: 12, cost: 24, tasteTags: ['蒜香', '鲜嫩', '奶香'], illustrationType: 'home_dish', isFavorite: false,
+        ingredients: [{name:'虾仁',qty:150,unit:'g'},{name:'大蒜',qty:3,unit:'瓣'},{name:'黄油',qty:15,unit:'g'}],
+        steps: ['虾仁去虾线加少许料酒黑胡椒腌制5分钟。','黄油小火融化，爆香蒜末。','倒入虾仁翻炒至变色卷曲，撒少许欧芹或葱花出锅。'] },
+      { id: 'r11', isPreset: true, name: '牛油果鸡肉沙拉', category: '西餐', time: 12, cost: 18, tasteTags: ['清爽', '低卡', '健康'], illustrationType: 'salad', isFavorite: false,
+        ingredients: [{name:'牛油果',qty:1,unit:'个'},{name:'鸡胸肉',qty:150,unit:'g'},{name:'生菜',qty:100,unit:'g'}],
+        steps: ['鸡胸肉煎熟或水煮熟后撕条切片。','牛油果切块，生菜洗净沥干水分铺盘。','摆上鸡胸肉和牛油果，淋上你喜欢的油醋汁或焙煎芝麻酱。'] },
+      { id: 'r12', isPreset: true, name: '草莓酸奶松饼', category: '甜品', time: 15, cost: 12, tasteTags: ['草莓', '松软', '甜点'], illustrationType: 'dessert', isFavorite: true,
+        ingredients: [{name:'草莓',qty:6,unit:'颗'},{name:'酸奶',qty:100,unit:'g'},{name:'鸡蛋',qty:1,unit:'个'}],
+        steps: ['鸡蛋加酸奶和适量面粉（约60g）搅拌成细腻无颗粒面糊。','平底锅小火不放油，舀一勺面糊煎至表面冒小泡泡后翻面。','煎至两面金黄叠起来，摆上新鲜草莓，淋上酸奶和蜂蜜！'] }
+    ];
+
+    /* =====================================================================
+     * 2. 日期与格式化工具函数
+     * ===================================================================== */
+    const Utils = {
+      uid: (prefix = 'id') => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+      todayStr() {
+        const d = new Date();
+        return this.formatDate(d);
+      },
+      formatDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      },
+      parseDate(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      },
+      addDays(str, n) {
+        const d = this.parseDate(str);
+        d.setDate(d.getDate() + n);
+        return this.formatDate(d);
+      },
+      diffDays(targetStr, fromStr = this.todayStr()) {
+        const a = this.parseDate(targetStr);
+        const b = this.parseDate(fromStr);
+        return Math.round((a - b) / 86400000);
+      },
+      getMonday(dateStr = this.todayStr()) {
+        const d = this.parseDate(dateStr);
+        const day = d.getDay();
+        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+        d.setDate(diff);
+        return this.formatDate(d);
+      },
+      getWeekDates(mondayStr) {
+        return Array.from({ length: 7 }, (_, i) => this.addDays(mondayStr, i));
+      },
+      getWeekdayCN(dateStr) {
+        const names = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+        return names[this.parseDate(dateStr).getDay()];
+      },
+      getShortDayCN(idx) {
+        return ['周一', '周二', '周三', '周四', '周五', '周六', '周日'][idx] || '';
+      },
+      formatMoney(amount, currency = 'CNY') {
+        const sym = CURRENCIES[currency]?.symbol || '¥';
+        const val = Number(amount) || 0;
+        return currency === 'KRW'
+          ? `${sym}${Math.round(val).toLocaleString()}`
+          : `${sym}${val % 1 === 0 ? val : val.toFixed(1)}`;
+      },
+      escapeHTML(str = '') {
+        return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      },
+      // 智能食材名称匹配（支持常见别称与包含关系）
+      ingredientsMatch(stockName, needName) {
+        const aliases = {
+          '西红柿': '番茄', '番茄': '番茄',
+          '洋芋': '土豆', '马铃薯': '土豆', '土豆': '土豆',
+          '大米': '米饭', '白米饭': '米饭', '米饭': '米饭',
+          '鸡蛋': '蛋', '蛋': '蛋', '土鸡蛋': '蛋',
+          '小葱': '香葱', '葱': '香葱', '香葱': '香葱',
+          '蒜': '大蒜', '蒜瓣': '大蒜', '大蒜': '大蒜'
+        };
+        const a = (stockName || '').trim().toLowerCase();
+        const b = (needName || '').trim().toLowerCase();
+        if (!a || !b) return false;
+        if (a === b || a.includes(b) || b.includes(a)) return true;
+        const na = aliases[a] || a;
+        const nb = aliases[b] || b;
+        return na === nb || na.includes(nb) || nb.includes(na);
+      },
+      // 客户端 Canvas 图片压缩
+      compressImage(file, maxSize = 640, quality = 0.78) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('读取图片失败'));
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('解析图片失败'));
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > height && width > maxSize) {
+                height = Math.round(height * (maxSize / width));
+                width = maxSize;
+              } else if (height >= width && height > maxSize) {
+                width = Math.round(width * (maxSize / height));
+                height = maxSize;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+    };
+
+    /* =====================================================================
+     * 3. 杋嘻 (Fanxi) 忠实参考图软陶质感矢量绘制引擎
+     *    严格保留：蓬松奶油云朵大头 + 头顶不对称双撮小毛 + 嵌入两侧的焦糖/栗色小圆耳
+     *    + 竖椭圆亮黑眼（外眼角恰好2根睫毛）+ 小椭圆黑鼻 + 粉舌笑嘴
+     *    + 暖焦糖圆肚身体 + 短圆小手小脚 + 胸口大珊瑚粉爱心
+     * ===================================================================== */
+    let _fanxiUid = 0;
+    function renderFanxiSVG(pose = 'happy', size = 120, opts = {}) {
+      const custom = App?.state?.customStickers?.[pose];
+      if (custom && !opts.forceVector) {
+        return `<img src="${custom}" alt="杋嘻-${pose}" style="width:${size}px;height:${size}px;object-fit:contain;" class="${opts.className || ''}" />`;
+      }
+
+      const id = `fx${++_fanxiUid}`;
+      const cls = opts.className || '';
+      const headTilt = pose === 'drowsy' ? 'rotate(-7 100 78)' : (pose === 'thinking' ? 'rotate(3 100 78)' : (pose === 'sad' ? 'rotate(2 100 78)' : ''));
+      const bounceY = pose === 'excited' ? 'translate(0 -5)' : '';
+
+      // 眼睛绘制（严格保留外眼角恰好2根上翘睫毛）
+      let eyesSVG = '';
+      if (pose === 'eating') {
+        eyesSVG = `
+          <!-- 左笑眼 + 2根外睫毛 -->
+          <path d="M 73 86 Q 80 78 87 86" fill="none" stroke="#1A1513" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M 73 83 L 65 78" stroke="#1A1513" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M 75 80 L 69 73" stroke="#1A1513" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- 右笑眼 + 2根外睫毛 -->
+          <path d="M 113 86 Q 120 78 127 86" fill="none" stroke="#1A1513" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M 127 83 L 135 78" stroke="#1A1513" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M 125 80 L 131 73" stroke="#1A1513" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+      } else if (pose === 'drowsy') {
+        eyesSVG = `
+          <!-- 左闭眼 + 2根垂睫毛 -->
+          <path d="M 73 84 Q 80 91 87 84" fill="none" stroke="#1A1513" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M 73 84 L 66 86" stroke="#1A1513" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M 75 87 L 69 91" stroke="#1A1513" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- 右闭眼 + 2根垂睫毛 -->
+          <path d="M 113 84 Q 120 91 127 84" fill="none" stroke="#1A1513" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M 127 84 L 134 86" stroke="#1A1513" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M 125 87 L 131 91" stroke="#1A1513" stroke-width="2.2" stroke-linecap="round"/>
+        `;
+      } else {
+        const pupilShiftY = pose === 'thinking' ? -2 : 0;
+        const eyeScaleY = pose === 'hungry' ? 1.12 : 1;
+        eyesSVG = `
+          <!-- 左眼 (竖椭圆 + 恰好2根外睫毛) -->
+          <g transform="translate(0 ${pupilShiftY})">
+            <path d="M 73 79 L 65 73" stroke="#1A1513" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 75 75 L 69 68" stroke="#1A1513" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="81" cy="83" rx="6.8" ry="${9.6 * eyeScaleY}" fill="#1A1513"/>
+            <circle cx="83" cy="79" r="2.2" fill="#FFFFFF" opacity="0.9"/>
+          </g>
+          <!-- 右眼 (竖椭圆 + 恰好2根外睫毛) -->
+          <g transform="translate(0 ${pupilShiftY})">
+            <path d="M 127 79 L 135 73" stroke="#1A1513" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 125 75 L 131 68" stroke="#1A1513" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="119" cy="83" rx="6.8" ry="${9.6 * eyeScaleY}" fill="#1A1513"/>
+            <circle cx="121" cy="79" r="2.2" fill="#FFFFFF" opacity="0.9"/>
+          </g>
+        `;
+      }
+
+      // 嘴巴绘制
+      let mouthSVG = '';
+      if (pose === 'thinking') {
+        mouthSVG = `<path d="M 94 106 Q 97.5 103 100 106 Q 102.5 109 106 106" fill="none" stroke="#6E3A2E" stroke-width="2.8" stroke-linecap="round"/>`;
+      } else if (pose === 'hungry') {
+        mouthSVG = `<ellipse cx="100" cy="107" rx="5.5" ry="6.2" fill="#7E2C27"/><ellipse cx="100" cy="110" rx="3.4" ry="2.6" fill="#F68B91"/>`;
+      } else if (pose === 'drowsy') {
+        mouthSVG = `<path d="M 96 107 Q 100 109 104 107" fill="none" stroke="#6E3A2E" stroke-width="2.4" stroke-linecap="round"/>`;
+      } else if (pose === 'sad') {
+        mouthSVG = `
+          <path d="M 92 109 Q 100 102 108 109" fill="none" stroke="#6E3A2E" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- 小泪珠 -->
+          <path d="M 74 95 C 71 100 71 104 74 104 C 77 104 77 100 74 95 Z" fill="#A6DCFF" opacity="0.95"/>
+        `;
+      } else if (pose === 'excited') {
+        mouthSVG = `
+          <path d="M 88 103 Q 100 101 112 103 Q 110 119 100 119 Q 90 119 88 103 Z" fill="#7E2C27"/>
+          <path d="M 92 112 Q 100 107 108 112 Q 105 119 100 119 Q 95 119 92 112 Z" fill="#F68B91"/>
+        `;
+      } else {
+        // 默认 happy / eating / holding
+        mouthSVG = `
+          <path d="M 91 103 Q 100 101.5 109 103 Q 107.5 116 100 116 Q 92.5 116 91 103 Z" fill="#7E2C27"/>
+          <path d="M 94 111 Q 100 107.5 106 111 Q 103.5 116 100 116 Q 96.5 116 94 111 Z" fill="#F68B91"/>
+        `;
+      }
+
+      // 手臂姿势
+      let armsSVG = '';
+      if (pose === 'happy' || pose === 'excited') {
+        const yOff = pose === 'excited' ? -10 : 0;
+        armsSVG = `
+          <path d="M 76 135 C 58 130 43 ${122 + yOff} 46 ${132 + yOff} C 49 ${142 + yOff} 62 148 79 149 Z" fill="url(#${id}-body)"/>
+          <path d="M 124 135 C 142 130 157 ${122 + yOff} 154 ${132 + yOff} C 151 ${142 + yOff} 138 148 121 149 Z" fill="url(#${id}-body)"/>
+        `;
+      } else if (pose === 'thinking') {
+        armsSVG = `
+          <path d="M 76 135 C 62 140 58 154 68 156 C 75 157 78 149 80 144 Z" fill="url(#${id}-body)"/>
+          <path d="M 123 136 C 134 128 138 109 128 105 C 120 103 116 117 118 134 Z" fill="url(#${id}-body)"/>
+        `;
+      } else if (pose === 'sad') {
+        armsSVG = `
+          <path d="M 76 135 C 62 146 58 162 67 164 C 74 165 78 153 80 146 Z" fill="url(#${id}-body)"/>
+          <path d="M 124 135 C 138 146 142 162 133 164 C 126 165 122 153 120 146 Z" fill="url(#${id}-body)"/>
+        `;
+      } else if (pose === 'hungry' || pose === 'eating' || pose === 'holding') {
+        armsSVG = `
+          <path d="M 74 134 C 66 138 69 152 84 150 Z" fill="url(#${id}-body)"/>
+          <path d="M 126 134 C 134 138 131 152 116 150 Z" fill="url(#${id}-body)"/>
+        `;
+      } else {
+        // drowsy
+        armsSVG = `
+          <path d="M 75 135 C 62 143 60 156 69 158 C 76 159 80 149 81 144 Z" fill="url(#${id}-body)"/>
+          <path d="M 125 135 C 138 143 140 156 131 158 C 124 159 120 149 119 144 Z" fill="url(#${id}-body)"/>
+        `;
+      }
+
+      // 胸口道具（草莓 / 饭碗）
+      let propSVG = '';
+      if (pose === 'holding') {
+        propSVG = `
+          <g transform="translate(100 150)">
+            <path d="M 0 18 C -16 10 -20 -10 -10 -16 C -4 -19 4 -19 10 -16 C 20 -10 16 10 0 18 Z" fill="url(#${id}-heart)"/>
+            <path d="M -8 -15 L -2 -22 L 0 -14 L 5 -22 L 8 -14 Z" fill="#6CC496"/>
+            <circle cx="-6" cy="-4" r="1.4" fill="#FFF3B8"/>
+            <circle cx="5" cy="-5" r="1.4" fill="#FFF3B8"/>
+            <circle cx="0" cy="4" r="1.4" fill="#FFF3B8"/>
+            <circle cx="-5" cy="6" r="1.2" fill="#FFF3B8"/>
+            <circle cx="5" cy="5" r="1.2" fill="#FFF3B8"/>
+          </g>
+        `;
+      } else if (pose === 'eating') {
+        propSVG = `
+          <g transform="translate(100 153)">
+            <path d="M -18 -4 Q 0 -14 18 -4 Z" fill="#FFF9F2" stroke="#E5D5C5" stroke-width="1"/>
+            <path d="M -21 -4 C -20 13 20 13 21 -4 Z" fill="#FDEBAE" stroke="#E2C36B" stroke-width="1.5"/>
+            <line x1="12" y1="-16" x2="26" y2="-3" stroke="#C58B55" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        `;
+      }
+
+      // 额外小装饰符号
+      let decoSVG = '';
+      if (pose === 'thinking') {
+        decoSVG = `<text x="150" y="38" font-size="22" font-weight="900" fill="#F4728A" opacity="0.9">?</text><circle cx="144" cy="48" r="3" fill="#F4728A" opacity="0.7"/>`;
+      } else if (pose === 'drowsy') {
+        decoSVG = `<text x="144" y="34" font-size="14" font-weight="900" fill="#9B82C9">z</text><text x="156" y="24" font-size="18" font-weight="900" fill="#9B82C9">Z</text>`;
+      } else if (pose === 'hungry') {
+        decoSVG = `<path d="M 148 56 C 145 61 145 66 148 66 C 151 66 151 61 148 56 Z" fill="#A6DCFF"/>
+                   <path d="M 60 152 Q 55 157 60 162" fill="none" stroke="#99D2FF" stroke-width="2.2" stroke-linecap="round"/>
+                   <path d="M 140 152 Q 145 157 140 162" fill="none" stroke="#99D2FF" stroke-width="2.2" stroke-linecap="round"/>`;
+      } else if (pose === 'excited') {
+        decoSVG = `<path d="M 32 36 L 35 42 L 41 42 L 36 46 L 38 52 L 32 48 L 26 52 L 28 46 L 23 42 L 29 42 Z" fill="#F6D072"/>
+                   <path d="M 168 38 L 170 43 L 175 43 L 171 46 L 172 51 L 168 48 L 164 51 L 165 46 L 161 43 L 166 43 Z" fill="#F4728A"/>`;
+      }
+
+      // 腮红（吃饭/抱草莓/开心时柔和显现）
+      const blushOpacity = (pose === 'eating' || pose === 'holding' || pose === 'excited') ? 0.45 : 0.22;
+
+      return `
+        <svg viewBox="0 0 200 200" width="${size}" height="${size}" class="${cls}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="杋嘻-${pose}">
+          <defs>
+            <radialGradient id="${id}-fur" cx="42%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#FFFDF8"/>
+              <stop offset="68%" stop-color="#FAF3E4"/>
+              <stop offset="100%" stop-color="#EAE0CE"/>
+            </radialGradient>
+            <radialGradient id="${id}-body" cx="45%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#D7A16E"/>
+              <stop offset="65%" stop-color="#C88E56"/>
+              <stop offset="100%" stop-color="#B07642"/>
+            </radialGradient>
+            <radialGradient id="${id}-ear" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#CD935C"/>
+              <stop offset="100%" stop-color="#AF743F"/>
+            </radialGradient>
+            <radialGradient id="${id}-heart" cx="38%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#FFA0AC"/>
+              <stop offset="55%" stop-color="#F8828B"/>
+              <stop offset="100%" stop-color="#E55C69"/>
+            </radialGradient>
+            <filter id="${id}-shadow" x="-15%" y="-15%" width="130%" height="130%">
+              <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#A67452" flood-opacity="0.16"/>
+            </filter>
+          </defs>
+
+          <g transform="${bounceY}" filter="url(#${id}-shadow)">
+            <!-- 底部小脚 -->
+            <ellipse cx="83" cy="182" rx="11.5" ry="9" fill="url(#${id}-body)"/>
+            <ellipse cx="117" cy="182" rx="11.5" ry="9" fill="url(#${id}-body)"/>
+
+            <!-- 手臂 -->
+            ${armsSVG}
+
+            <!-- 焦糖圆胖小身体 -->
+            <path d="M 73 128 C 70 154 71 178 100 179 C 129 178 130 154 127 128 Z" fill="url(#${id}-body)"/>
+
+            <!-- 胸口标志性珊瑚粉爱心 -->
+            <path d="M 100 165 C 83 153 77 140 85 133 C 91 128 97 132 100 137 C 103 132 109 128 115 133 C 123 140 117 153 100 165 Z" fill="url(#${id}-heart)"/>
+
+            <!-- 道具（草莓或小饭碗） -->
+            ${propSVG}
+
+            <!-- 蓬松奶油云朵大头 + 不对称双撮毛 + 嵌入的焦糖圆耳 -->
+            <g transform="${headTilt}">
+              <!-- 头顶不对称两小撮奶油毛 (左侧稍大微左倾，右侧稍小紧挨着) -->
+              <ellipse cx="88" cy="24" rx="12" ry="9.5" transform="rotate(-14 88 24)" fill="url(#${id}-fur)"/>
+              <ellipse cx="101" cy="23" rx="8.5" ry="7" transform="rotate(10 101 23)" fill="url(#${id}-fur)"/>
+
+              <!-- 左侧下垂蓬松云朵耳朵与颊毛 -->
+              <circle cx="46" cy="79" r="24" fill="url(#${id}-fur)"/>
+              <circle cx="43" cy="96" r="20" fill="url(#${id}-fur)"/>
+              <circle cx="57" cy="56" r="23" fill="url(#${id}-fur)"/>
+
+              <!-- 右侧下垂蓬松云朵耳朵与颊毛 -->
+              <circle cx="154" cy="79" r="24" fill="url(#${id}-fur)"/>
+              <circle cx="157" cy="96" r="20" fill="url(#${id}-fur)"/>
+              <circle cx="143" cy="56" r="23" fill="url(#${id}-fur)"/>
+
+              <!-- 主头型 -->
+              <ellipse cx="100" cy="79" rx="56" ry="51" fill="url(#${id}-fur)"/>
+              <circle cx="72" cy="48" r="24" fill="url(#${id}-fur)"/>
+              <circle cx="128" cy="48" r="24" fill="url(#${id}-fur)"/>
+
+              <!-- 嵌入头顶左右两侧的小圆焦糖耳 (严格贴合参考图，绝不外翻成兔/鼠耳) -->
+              <g transform="rotate(-24 67 51)">
+                <path d="M 55 56 C 55 40 79 40 79 56 Z" fill="url(#${id}-ear)"/>
+                <path d="M 60 55 C 60 46 74 46 74 55 Z" fill="#733F20"/>
+              </g>
+              <g transform="rotate(24 133 51)">
+                <path d="M 121 56 C 121 40 145 40 145 56 Z" fill="url(#${id}-ear)"/>
+                <path d="M 126 55 C 126 46 140 46 140 55 Z" fill="#733F20"/>
+              </g>
+
+              <!-- 柔和腮红 -->
+              <ellipse cx="69" cy="99" rx="8" ry="4.5" fill="#FF9AA8" opacity="${blushOpacity}"/>
+              <ellipse cx="131" cy="99" rx="8" ry="4.5" fill="#FF9AA8" opacity="${blushOpacity}"/>
+
+              <!-- 五官 -->
+              ${eyesSVG}
+              <!-- 小横椭圆亮黑鼻子 -->
+              <ellipse cx="100" cy="96" rx="5.2" ry="3.8" fill="#1E1917"/>
+              <ellipse cx="98.5" cy="94.7" rx="1.6" ry="0.9" fill="#FFFFFF" opacity="0.45"/>
+              <!-- 嘴巴 -->
+              ${mouthSVG}
+            </g>
+
+            <!-- 装饰小元素 -->
+            ${decoSVG}
+          </g>
+        </svg>
+      `;
+    }
+
+    /* =====================================================================
+     * 4. 可爱柔和风食物 SVG 插画库 (14种精美矢量插画，零破图风险)
+     * ===================================================================== */
+    function renderDishArt(item, sizeClass = 'w-16 h-16') {
+      if (item?.photo) {
+        return `<img src="${item.photo}" alt="${Utils.escapeHTML(item.name || '')}" class="${sizeClass} rounded-2xl object-cover border border-cocoa-100 shrink-0" />`;
+      }
+      const type = item?.illustrationType || 'rice_bowl';
+      const bgMap = {
+        rice_bowl: '#FFF5E1', korean_stew: '#FFE9E6', noodles: '#FFF2DC', sushi: '#EAF7F1',
+        pasta: '#FFF6D9', burger: '#FFEEDF', takeout_box: '#F1F8F5', fried_chicken: '#FFF0DF',
+        home_dish: '#ECF9F0', soup: '#FFF6E8', snack: '#FFEFF3', dessert: '#FFEBF0',
+        drink: '#F3EEFF', salad: '#E7F9EE'
+      };
+      const bg = bgMap[type] || '#FFF5E8';
+      let svgBody = '';
+
+      switch (type) {
+        case 'korean_stew':
+          svgBody = `<ellipse cx="40" cy="36" rx="22" ry="12" fill="#F4728A"/><circle cx="33" cy="34" r="5" fill="#FFF9F2"/><circle cx="46" cy="36" r="4" fill="#F6D072"/><path d="M16 38 C16 58 64 58 64 38 Z" fill="#6E4C36"/><rect x="12" y="37" width="6" height="4" rx="2" fill="#533827"/><rect x="62" y="37" width="6" height="4" rx="2" fill="#533827"/><path d="M30 22 Q28 16 32 13 M44 21 Q42 15 46 12" stroke="#FFB7C5" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+          break;
+        case 'noodles':
+          svgBody = `<path d="M18 42 C18 62 62 62 62 42 Z" fill="#F6D072"/><ellipse cx="40" cy="40" rx="22" ry="9" fill="#FFF9F2"/><path d="M24 39 Q32 32 40 39 Q48 32 56 39" fill="none" stroke="#E5A94C" stroke-width="4" stroke-linecap="round"/><circle cx="33" cy="34" r="5" fill="#FFDF8E"/><line x1="48" y1="18" x2="58" y2="38" stroke="#A66B43" stroke-width="3" stroke-linecap="round"/><line x1="54" y1="18" x2="62" y2="38" stroke="#C08457" stroke-width="3" stroke-linecap="round"/>`;
+          break;
+        case 'sushi':
+          svgBody = `<rect x="14" y="42" width="52" height="14" rx="7" fill="#EBD5C1"/><g transform="translate(22 24)"><rect width="16" height="22" rx="7" fill="#FFFFFF"/><path d="M0 7 C0 0 16 0 16 7 L16 11 L0 11 Z" fill="#FF8C7A"/></g><g transform="translate(42 26)"><rect width="16" height="20" rx="7" fill="#FFFFFF"/><rect y="10" width="16" height="10" rx="4" fill="#3B302A"/></g>`;
+          break;
+        case 'pasta':
+          svgBody = `<ellipse cx="40" cy="46" rx="26" ry="12" fill="#FFFFFF" stroke="#EFDFD0" stroke-width="2"/><path d="M22 44 C26 26 54 26 58 44 Z" fill="#F6D072"/><path d="M28 40 Q40 28 52 40" fill="none" stroke="#F4728A" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="34" r="4" fill="#6CC496"/>`;
+          break;
+        case 'burger':
+          svgBody = `<path d="M20 34 C20 18 60 18 60 34 Z" fill="#F3BA68"/><circle cx="32" cy="26" r="1.5" fill="#FFF7DF"/><circle cx="44" cy="24" r="1.5" fill="#FFF7DF"/><circle cx="50" cy="28" r="1.5" fill="#FFF7DF"/><path d="M18 36 Q29 40 40 36 Q51 40 62 36" stroke="#6CC496" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="20" y="40" width="40" height="7" rx="3.5" fill="#8C5230"/><rect x="22" y="48" width="36" height="8" rx="4" fill="#F3BA68"/>`;
+          break;
+        case 'takeout_box':
+          svgBody = `<rect x="18" y="24" width="44" height="34" rx="8" fill="#FFFFFF" stroke="#EFDFD0" stroke-width="2"/><rect x="22" y="28" width="18" height="26" rx="4" fill="#FFEBF0"/><rect x="43" y="28" width="15" height="12" rx="4" fill="#E6F8EE"/><rect x="43" y="43" width="15" height="11" rx="4" fill="#FFF6D9"/>`;
+          break;
+        case 'fried_chicken':
+          svgBody = `<path d="M22 46 C18 30 34 20 46 28 C58 36 52 54 36 54 Z" fill="#D98A46"/><ellipse cx="38" cy="36" rx="10" ry="7" fill="#EA9F59"/><rect x="46" y="44" width="14" height="6" rx="3" fill="#FFF6EC" transform="rotate(25 46 44)"/>`;
+          break;
+        case 'home_dish':
+          svgBody = `<ellipse cx="40" cy="46" rx="26" ry="12" fill="#FFFFFF" stroke="#D9EFE2" stroke-width="2"/><circle cx="30" cy="38" r="8" fill="#6CC496"/><circle cx="48" cy="38" r="8" fill="#7ED3A5"/><circle cx="39" cy="32" r="7" fill="#FF9AA8"/>`;
+          break;
+        case 'soup':
+          svgBody = `<path d="M18 38 C18 60 62 60 62 38 Z" fill="#FFFFFF" stroke="#F6E6DC" stroke-width="2"/><ellipse cx="40" cy="38" rx="22" ry="8" fill="#FDEBAE"/><circle cx="34" cy="38" r="4" fill="#F4728A"/><circle cx="46" cy="39" r="3" fill="#6CC496"/><path d="M32 23 Q30 17 34 14 M46 22 Q44 16 48 13" stroke="#D9C5B4" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+          break;
+        case 'snack':
+          svgBody = `<circle cx="32" cy="42" r="10" fill="#F3C382"/><circle cx="48" cy="42" r="10" fill="#F3C382"/><circle cx="40" cy="31" r="10" fill="#F3C382"/><path d="M34 26 Q40 20 46 26" stroke="#8C5230" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+          break;
+        case 'dessert':
+          svgBody = `<path d="M22 40 L58 40 L54 58 L26 58 Z" fill="#FFFDF8" stroke="#F6D072" stroke-width="2"/><path d="M20 40 C20 26 60 26 60 40 Z" fill="#FFD1DC"/><path d="M40 16 C33 16 32 25 40 30 C48 25 47 16 40 16 Z" fill="#F4728A"/><path d="M36 16 L40 11 L44 16 Z" fill="#6CC496"/>`;
+          break;
+        case 'drink':
+          svgBody = `<path d="M27 26 L53 26 L49 58 L31 58 Z" fill="#FFEBF0" stroke="#F4728A" stroke-width="1.8"/><rect x="24" y="21" width="32" height="6" rx="3" fill="#FFFFFF" stroke="#F4728A" stroke-width="1.5"/><line x1="42" y1="10" x2="39" y2="26" stroke="#6CC496" stroke-width="4" stroke-linecap="round"/><circle cx="36" cy="50" r="3" fill="#6E4C36"/><circle cx="43" cy="52" r="3" fill="#6E4C36"/><circle cx="39" cy="45" r="2.6" fill="#6E4C36"/>`;
+          break;
+        case 'salad':
+          svgBody = `<path d="M18 42 C18 60 62 60 62 42 Z" fill="#E6F8EE" stroke="#9CE0BA" stroke-width="2"/><circle cx="31" cy="36" r="9" fill="#6CC496"/><circle cx="48" cy="36" r="9" fill="#8CDCB0"/><circle cx="40" cy="31" r="6" fill="#F4728A"/><circle cx="42" cy="40" r="5" fill="#F6D072"/>`;
+          break;
+        default: // rice_bowl
+          svgBody = `<path d="M18 42 C18 62 62 62 62 42 Z" fill="#FFA8BC"/><path d="M20 40 C20 22 60 22 60 40 Z" fill="#FFFFFF"/><circle cx="40" cy="33" r="5.5" fill="#F6D072"/><path d="M31 20 Q29 14 33 11 M46 19 Q44 13 48 10" stroke="#E5CFC0" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+      }
+
+      return `
+        <div class="${sizeClass} rounded-2xl flex items-center justify-center shrink-0 border border-cocoa-100/70" style="background:${bg}">
+          <svg viewBox="0 0 80 80" class="w-[82%] h-[82%]" xmlns="http://www.w3.org/2000/svg">${svgBody}</svg>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+     * 5. IndexedDB 存储层 (附带 localStorage 自动降级)
+     * ===================================================================== */
+    const DB_NAME = 'FanxiFoodPlannerDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'app_state';
+
+    const Storage = {
+      db: null,
+      useLS: false,
+      async init() {
+        return new Promise((resolve) => {
+          if (!window.indexedDB) {
+            this.useLS = true;
+            return resolve();
+          }
+          try {
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            req.onsuccess = (e) => {
+              this.db = e.target.result;
+              resolve();
+            };
+            req.onerror = () => {
+              this.useLS = true;
+              resolve();
+            };
+          } catch {
+            this.useLS = true;
+            resolve();
+          }
+        });
+      },
+      async load() {
+        if (this.useLS || !this.db) {
+          try {
+            const raw = localStorage.getItem(DB_NAME);
+            return raw ? JSON.parse(raw) : null;
+          } catch { return null; }
+        }
+        return new Promise((resolve) => {
+          try {
+            const tx = this.db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get('root');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch { resolve(null); }
+        });
+      },
+      async save(data) {
+        data.meta = { ...(data.meta || {}), schemaVersion: 1, updatedAt: new Date().toISOString() };
+        if (this.useLS || !this.db) {
+          try { localStorage.setItem(DB_NAME, JSON.stringify(data)); } catch {}
+          return;
+        }
+        return new Promise((resolve) => {
+          try {
+            const tx = this.db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(data, 'root');
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch { resolve(); }
+        });
+      }
+    };
+
+    /* =====================================================================
+     * 6. 杋嘻实时互动反馈引擎
+     * ===================================================================== */
+    const FanxiEngine = {
+      say(pose, message, duration = 3400) {
+        const root = document.getElementById('toast-root');
+        if (!root) return;
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto bg-white/95 backdrop-blur-md border border-berry-200 rounded-2xl shadow-float p-3 flex items-center gap-3 reveal-pop';
+        el.innerHTML = `
+          <div class="w-11 h-11 rounded-2xl bg-cream border border-cocoa-100 flex items-center justify-center shrink-0 overflow-hidden">
+            ${renderFanxiSVG(pose, 42)}
+          </div>
+          <div class="text-[13px] font-bold text-cocoa-900 leading-snug">${Utils.escapeHTML(message)}</div>
+        `;
+        root.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateX(16px)';
+          setTimeout(() => el.remove(), 260);
+        }, duration);
+      },
+      getHomeStatus(state) {
+        const today = Utils.todayStr();
+        const plan = state.dailyPlans[today] || {};
+        const plannedIds = [plan.breakfast, plan.lunch, plan.dinner].filter(Boolean);
+        const plannedFoods = plannedIds.map(id => App.getFoodById(id)).filter(Boolean);
+        const totalCost = plannedFoods.reduce((s, f) => s + (Number(f.price) || 0), 0);
+        const budget = Number(state.settings.dailyBudget) || 80;
+        const expiringCount = state.fridge.filter(i => i.status === 'active' && Utils.diffDays(i.expiryDate) <= 3).length;
+
+        if (totalCost > budget && plannedFoods.length > 0) {
+          return { pose: 'sad', badge: '超出预算', text: '呜呜，今天的钱包有一点点难过……要不要换一道平价点的？' };
+        }
+        if (expiringCount > 0) {
+          return { pose: 'thinking', badge: `${expiringCount}样快过期`, text: `冰箱里有 ${expiringCount} 样食材快过期啦，先吃掉它们吧！` };
+        }
+        if (plannedFoods.length === 0) {
+          return { pose: 'hungry', badge: '待规划', text: '杋嘻今天肚子饿啦，快来帮我决定早午晚餐吧！' };
+        }
+        if (plannedFoods.length < 3) {
+          const left = 3 - plannedFoods.length;
+          return { pose: 'thinking', badge: `还差 ${left} 餐`, text: `还有 ${left} 顿饭没有安排哦，今天不许只吃零食！` };
+        }
+        return { pose: 'happy', badge: '预算刚好', text: '哇！今天三餐安排得明明白白，预算控制得超棒！' };
+      }
+    };
+
+    /* =====================================================================
+     * 7. 核心应用控制器 App
+     * ===================================================================== */
+    const App = {
+      currentPage: 'home',
+      discoverTab: 'recommend',
+      recipesTab: 'mine',
+      recordsTab: 'logs',
+      activeWeekKey: Utils.getMonday(),
+      mobileWeekDayIdx: (new Date().getDay() + 6) % 7,
+      mobileWeekViewMode: 'day',
+      fridgeFilter: 'active',
+      fridgeExpiringOnly: false,
+      shoppingFilter: 'all',
+      foodSearch: '',
+      foodCatFilter: '全部',
+      foodFavOnly: false,
+      recipeSearch: '',
+      recipeFavOnly: false,
+      statsMonth: Utils.todayStr().slice(0, 7),
+      oracleRerollCount: 0,
+      oracleFilters: {
+        mode: 'random',
+        category: '全部',
+        maxPrice: 100,
+        temp: 'any',
+        flavor: 'any',
+        staple: 'any',
+        diningMethod: 'any',
+        meat: 'any',
+        spicy: 'any'
+      },
+      state: null,
+
+      createDefaultState() {
+        return {
+          meta: { schemaVersion: 1, updatedAt: new Date().toISOString() },
+          settings: { currency: 'CNY', dailyBudget: 80, weeklyBudget: 500 },
+          foods: JSON.parse(JSON.stringify(PRESET_FOODS)),
+          recipes: JSON.parse(JSON.stringify(PRESET_RECIPES)),
+          fridge: [], // 严格诚实：初始为空，用户可自行添加或点试用示例
+          dailyPlans: {},
+          weeklyPlans: {},
+          shoppingList: [],
+          logs: [], // 严格诚实：0 假记录
+          customStickers: {}
+        };
+      },
+
+      async init() {
+        await Storage.init();
+        const saved = await Storage.load();
+        if (saved && saved.foods && saved.settings) {
+          this.state = {
+            ...this.createDefaultState(),
+            ...saved,
+            settings: { ...this.createDefaultState().settings, ...(saved.settings || {}) }
+          };
+        } else {
+          this.state = this.createDefaultState();
+          await Storage.save(this.state);
+        }
+
+        // 键盘 Esc 关闭模态框
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            this.closeModal();
+            this.toggleMoreDrawer(false);
+          }
+        });
+
+        this.renderChrome();
+        this.navigate('home');
+      },
+
+      async persist() {
+        await Storage.save(this.state);
+        this.renderChrome();
+      },
+
+      getFoodById(id) {
+        return this.state.foods.find(f => f.id === id) || null;
+      },
+
+      // 保持首页 dailyPlans 与 周计划 weeklyPlans 100% 实时同步
+      setMealSlot(dateStr, slot, foodId) {
+        if (!this.state.dailyPlans[dateStr]) this.state.dailyPlans[dateStr] = {};
+        if (foodId) {
+          this.state.dailyPlans[dateStr][slot] = foodId;
+        } else {
+          delete this.state.dailyPlans[dateStr][slot];
+        }
+        const wk = Utils.getMonday(dateStr);
+        if (!this.state.weeklyPlans[wk]) this.state.weeklyPlans[wk] = {};
+        if (!this.state.weeklyPlans[wk][dateStr]) this.state.weeklyPlans[wk][dateStr] = {};
+        if (foodId) {
+          this.state.weeklyPlans[wk][dateStr][slot] = foodId;
+        } else {
+          delete this.state.weeklyPlans[wk][dateStr][slot];
+        }
+        this.persist();
+
+        // 触发杋嘻真实状态反应
+        if (foodId) {
+          const food = this.getFoodById(foodId);
+          const prevDay = Utils.addDays(dateStr, -1);
+          const prevPlan = this.state.dailyPlans[prevDay] || {};
+          if (Object.values(prevPlan).includes(foodId)) {
+            FanxiEngine.say('thinking', `又吃「${food?.name}」呀？要不要换个新口味？`);
+          }
+          // 检查当日预算
+          const dp = this.state.dailyPlans[dateStr];
+          const sum = ['breakfast', 'lunch', 'dinner'].reduce((s, k) => s + (Number(this.getFoodById(dp[k])?.price) || 0), 0);
+          if (sum > Number(this.state.settings.dailyBudget)) {
+            FanxiEngine.say('sad', '呜呜，今天的钱包有一点点难过……');
+          }
+          // 检查整周是否 21 餐排满
+          const wp = this.state.weeklyPlans[wk] || {};
+          const filledCount = Utils.getWeekDates(wk).reduce((cnt, d) => cnt + ['breakfast', 'lunch', 'dinner'].filter(s => wp[d]?.[s]).length, 0);
+          if (filledCount === 21) {
+            FanxiEngine.say('excited', '好棒！这一周也安排得明明白白！');
+          }
+        }
+      },
+
+      getDayPlan(dateStr) {
+        return this.state.dailyPlans[dateStr] || this.state.weeklyPlans[Utils.getMonday(dateStr)]?.[dateStr] || {};
+      },
+
+      getCounts() {
+        const expiring = this.state.fridge.filter(i => i.status === 'active' && Utils.diffDays(i.expiryDate) <= 3).length;
+        const uncheckedShop = this.state.shoppingList.filter(i => !i.checked).length;
+        return { expiring, uncheckedShop };
+      },
+
+      renderChrome() {
+        const { expiring, uncheckedShop } = this.getCounts();
+        const logoBox = document.getElementById('sidebar-logo-avatar');
+        const mobAvatar = document.getElementById('mobile-header-avatar');
+        if (logoBox) logoBox.innerHTML = renderFanxiSVG('happy', 44);
+        if (mobAvatar) mobAvatar.innerHTML = renderFanxiSVG('happy', 34);
+
+        const mobBadge = document.getElementById('mobile-shop-badge');
+        if (mobBadge) {
+          mobBadge.textContent = uncheckedShop;
+          mobBadge.classList.toggle('hidden', uncheckedShop === 0);
+        }
+
+        const navItems = [
+          { id: 'home', icon: '🏠', label: '首页' },
+          { id: 'discover', icon: '🎲', label: '今天吃什么' },
+          { id: 'recipes', icon: '📖', label: '我的菜谱' },
+          { id: 'fridge', icon: '🧊', label: '冰箱管理', badge: expiring > 0 ? expiring : 0, badgeColor: 'bg-butter-300 text-cocoa-900' },
+          { id: 'weekly', icon: '📅', label: '一周规划' },
+          { id: 'shopping', icon: '🛒', label: '购物清单', badge: uncheckedShop > 0 ? uncheckedShop : 0, badgeColor: 'bg-berry-500 text-white' },
+          { id: 'records', icon: '📊', label: '饮食与统计' }
+        ];
+
+        const dNav = document.getElementById('desktop-nav');
+        if (dNav) {
+          dNav.innerHTML = navItems.map(item => {
+            const active = this.currentPage === item.id;
+            return `
+              <button onclick="App.navigate('${item.id}')" class="w-full btn-spring flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold ${active ? 'bg-berry-100 text-berry-600 shadow-sm' : 'text-cocoa-700 hover:bg-cream'}">
+                <span class="flex items-center gap-3">
+                  <span class="text-lg">${item.icon}</span>
+                  <span>${item.label}</span>
+                </span>
+                ${item.badge ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black ${item.badgeColor}">${item.badge}</span>` : ''}
+              </button>
+            `;
+          }).join('');
+        }
+
+        // 移动端底部 5 栏导航
+        const mNav = document.getElementById('mobile-bottom-nav');
+        if (mNav) {
+          const mobItems = [
+            { id: 'home', icon: '🏠', label: '首页' },
+            { id: 'discover', icon: '🎲', label: '吃什么' },
+            { id: 'fridge', icon: '🧊', label: '冰箱', badge: expiring },
+            { id: 'weekly', icon: '📅', label: '计划' },
+            { id: 'more', icon: '🍓', label: '更多', badge: uncheckedShop }
+          ];
+          const isMoreActive = ['recipes', 'shopping', 'records'].includes(this.currentPage);
+          mNav.innerHTML = mobItems.map(item => {
+            const active = item.id === 'more' ? isMoreActive : this.currentPage === item.id;
+            const action = item.id === 'more' ? `App.toggleMoreDrawer(true)` : `App.navigate('${item.id}')`;
+            return `
+              <button onclick="${action}" class="relative flex flex-col items-center justify-center w-16 h-14 rounded-2xl btn-spring ${active ? 'text-berry-500' : 'text-cocoa-500'}">
+                <span class="text-[20px] leading-none mb-1 ${active ? 'scale-110' : ''} transition-transform">${item.icon}</span>
+                <span class="text-[11px] font-bold leading-none">${item.label}</span>
+                ${item.badge ? `<span class="absolute top-1 right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-berry-500 text-white text-[9px] font-black flex items-center justify-center">${item.badge}</span>` : ''}
+              </button>
+            `;
+          }).join('');
+        }
+
+        const drawerGrid = document.getElementById('more-drawer-grid');
+        if (drawerGrid) {
+          drawerGrid.innerHTML = `
+            <button onclick="App.toggleMoreDrawer(false); App.navigate('recipes')" class="btn-spring p-4 rounded-2xl bg-butter-50 border border-butter-200 flex items-center gap-3 text-left">
+              <span class="text-2xl">📖</span>
+              <div><div class="font-black text-cocoa-900 text-sm">我的菜谱</div><div class="text-[11px] text-cocoa-500">${this.state.recipes.length} 道菜谱</div></div>
+            </button>
+            <button onclick="App.toggleMoreDrawer(false); App.navigate('shopping')" class="btn-spring p-4 rounded-2xl bg-berry-50 border border-berry-200 flex items-center gap-3 text-left">
+              <span class="text-2xl">🛒</span>
+              <div><div class="font-black text-cocoa-900 text-sm">购物清单</div><div class="text-[11px] text-berry-500 font-bold">${uncheckedShop} 项待买</div></div>
+            </button>
+            <button onclick="App.toggleMoreDrawer(false); App.navigate('records')" class="btn-spring p-4 rounded-2xl bg-matcha-50 border border-matcha-100 flex items-center gap-3 text-left">
+              <span class="text-2xl">📊</span>
+              <div><div class="font-black text-cocoa-900 text-sm">饮食统计</div><div class="text-[11px] text-cocoa-500">${this.state.logs.length} 条记录</div></div>
+            </button>
+            <button onclick="App.toggleMoreDrawer(false); App.openSettingsModal()" class="btn-spring p-4 rounded-2xl bg-cream border border-cocoa-100 flex items-center gap-3 text-left">
+              <span class="text-2xl">⚙️</span>
+              <div><div class="font-black text-cocoa-900 text-sm">设置与备份</div><div class="text-[11px] text-cocoa-500">预算/贴纸/导出</div></div>
+            </button>
+          `;
+        }
+      },
+
+      toggleMoreDrawer(show) {
+        const drawer = document.getElementById('more-drawer');
+        if (drawer) drawer.classList.toggle('hidden', !show);
+      },
+
+      navigate(page) {
+        this.currentPage = page;
+        this.renderChrome();
+        this.renderCurrentPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      renderCurrentPage() {
+        const el = document.getElementById('main-content');
+        if (!el) return;
+        let html = '';
+        switch (this.currentPage) {
+          case 'home': html = this.renderHomePage(); break;
+          case 'discover': html = this.renderDiscoverPage(); break;
+          case 'recipes': html = this.renderRecipesPage(); break;
+          case 'fridge': html = this.renderFridgePage(); break;
+          case 'weekly': html = this.renderWeeklyPage(); break;
+          case 'shopping': html = this.renderShoppingPage(); break;
+          case 'records': html = this.renderRecordsPage(); break;
+        }
+        el.innerHTML = `<div class="page-enter">${html}</div>`;
+      },
+
+      /* =================================================================
+       * 模态框与确认框通用方法
+       * ================================================================= */
+      openModal(html, maxWidthClass = 'max-w-lg') {
+        const root = document.getElementById('modal-root');
+        const box = document.getElementById('modal-container');
+        if (!root || !box) return;
+        box.className = `relative w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto bg-white rounded-[28px] shadow-float border border-cocoa-100 z-10 page-enter`;
+        box.innerHTML = html;
+        root.classList.remove('hidden');
+      },
+      closeModal() {
+        const root = document.getElementById('modal-root');
+        if (root) root.classList.add('hidden');
+      },
+      confirmDialog(title, desc, onConfirm, confirmText = '确定') {
+        window.__pendingConfirm = onConfirm;
+        this.openModal(`
+          <div class="p-6 text-center">
+            <div class="w-16 h-16 mx-auto mb-3">${renderFanxiSVG('thinking', 64)}</div>
+            <h3 class="text-lg font-black text-cocoa-900 mb-2">${Utils.escapeHTML(title)}</h3>
+            <p class="text-sm text-cocoa-500 mb-6">${Utils.escapeHTML(desc)}</p>
+            <div class="flex gap-3">
+              <button onclick="App.closeModal()" class="flex-1 btn-spring py-3 rounded-2xl bg-cream text-cocoa-700 font-bold border border-cocoa-100">取消</button>
+              <button onclick="const fn=window.__pendingConfirm; App.closeModal(); if(fn) fn();" class="flex-1 btn-spring py-3 rounded-2xl bg-berry-500 text-white font-bold shadow-berry">${Utils.escapeHTML(confirmText)}</button>
+            </div>
+          </div>
+        `, 'max-w-sm');
+      },
+
+      /* =================================================================
+       * 8. PAGE 1: 首页 (home)
+       * ================================================================= */
+      renderHomePage() {
+        const today = Utils.todayStr();
+        const dObj = new Date();
+        const dateTitle = `${dObj.getFullYear()}年${dObj.getMonth() + 1}月${dObj.getDate()}日 ${Utils.getWeekdayCN(today)}`;
+        const greeting = HOME_GREETINGS[(dObj.getDate() + dObj.getHours()) % HOME_GREETINGS.length];
+        const status = FanxiEngine.getHomeStatus(this.state);
+        const plan = this.getDayPlan(today);
+        const cur = this.state.settings.currency;
+        const dailyBudget = Number(this.state.settings.dailyBudget) || 80;
+        const slots = ['breakfast', 'lunch', 'dinner'];
+        const plannedFoods = slots.map(s => this.getFoodById(plan[s])).filter(Boolean);
+        const plannedCost = plannedFoods.reduce((sum, f) => sum + (Number(f.price) || 0), 0);
+        const remaining = dailyBudget - plannedCost;
+        const pct = Math.min(100, Math.round((plannedCost / Math.max(1, dailyBudget)) * 100));
+        const isOver = remaining < 0;
+        const { uncheckedShop } = this.getCounts();
+
+        const mealTips = {
+          breakfast: ['配一杯温牛奶更好哦', '元气满满的早晨', '记得慢慢吃早饭'],
+          lunch: ['中午要吃饱饱才有力气', '忙也要记得吃午饭', '吃完可以散散步'],
+          dinner: ['晚饭吃点温暖舒服的', '今天辛苦啦，好好吃', '不要吃太撑哦']
+        };
+
+        return `
+          <!-- 顶部欢迎栏 -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-white border border-cocoa-100 shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
+                ${renderFanxiSVG('happy', 44)}
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-berry-500 tracking-wide">오늘 뭐 먹지?</span>
+                  <span class="text-xs text-cocoa-300">·</span>
+                  <span class="text-xs font-bold text-cocoa-500">${dateTitle}</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-black text-cocoa-900 mt-0.5">${greeting}</h2>
+              </div>
+            </div>
+            <div class="inline-flex items-center gap-2 self-start sm:self-center px-3.5 py-2 rounded-full bg-white border border-cocoa-100 shadow-sm text-xs font-bold text-cocoa-700">
+              <span class="w-2 h-2 rounded-full ${plannedFoods.length === 3 ? 'bg-matcha-500' : 'bg-butter-400'}"></span>
+              <span>已安排 ${plannedFoods.length}/3 餐</span>
+            </div>
+          </div>
+
+          <!-- 上半区：杋嘻动态状态卡片 + 核心抽签按钮 + 今日预算 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+            <!-- 杋嘻动态状态卡片 -->
+            <div class="lg:col-span-7 journal-card washi-tape p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5 relative overflow-hidden">
+              <div id="home-fanxi-stage" onclick="App.petFanxi()" class="relative cursor-pointer select-none shrink-0 gentle-float" title="点点杋嘻互动~">
+                ${renderFanxiSVG(status.pose, 132)}
+              </div>
+              <div class="flex-1 text-center sm:text-left min-w-0">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black mb-2.5 ${isOver ? 'bg-berry-100 text-berry-600' : 'bg-butter-100 text-cocoa-700'}">
+                  <span>🧸 杋嘻状态</span>
+                  <span>·</span>
+                  <span>${status.badge}</span>
+                </div>
+                <div class="bg-cream border border-cocoa-100 rounded-2xl p-3.5 mb-4 relative">
+                  <p class="text-[14px] font-bold text-cocoa-900 leading-relaxed">「${status.text}」</p>
+                </div>
+                <button onclick="App.openOracleModal()" class="w-full sm:w-auto btn-spring inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-berry-400 to-berry-500 hover:from-berry-500 hover:to-berry-600 text-white font-black text-[15px] shadow-berry">
+                  <span class="text-lg">🍓</span>
+                  <span>今天吃什么？</span>
+                  <span class="text-xs opacity-90 font-bold">抽一顿</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 今日饮食预算卡片 -->
+            <div class="lg:col-span-5 journal-card washi-tape washi-butter p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-black text-cocoa-900 flex items-center gap-2"><span>👛</span><span>今日饮食预算</span></h3>
+                  <button onclick="App.openQuickBudgetModal()" class="btn-spring text-xs font-bold text-berry-500 bg-berry-50 hover:bg-berry-100 px-3 py-1.5 rounded-full">
+                    ✏️ 修改预算
+                  </button>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 mb-4">
+                  <div class="bg-cream rounded-2xl p-3 border border-cocoa-100/70">
+                    <div class="text-[11px] font-bold text-cocoa-500">今日预算</div>
+                    <div class="text-base font-black text-cocoa-900 mt-1">${Utils.formatMoney(dailyBudget, cur)}</div>
+                  </div>
+                  <div class="bg-cream rounded-2xl p-3 border border-cocoa-100/70">
+                    <div class="text-[11px] font-bold text-cocoa-500">预计花费</div>
+                    <div class="text-base font-black text-cocoa-900 mt-1">${Utils.formatMoney(plannedCost, cur)}</div>
+                  </div>
+                  <div class="${isOver ? 'bg-berry-50 border-berry-200' : 'bg-matcha-50 border-matcha-100'} rounded-2xl p-3 border">
+                    <div class="text-[11px] font-bold ${isOver ? 'text-berry-600' : 'text-matcha-600'}">${isOver ? '已超出' : '剩余预算'}</div>
+                    <div class="text-base font-black ${isOver ? 'text-berry-600' : 'text-matcha-600'} mt-1">${Utils.formatMoney(Math.abs(remaining), cur)}</div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-xs font-bold text-cocoa-500 mb-1.5">
+                  <span>预算进度 ${pct}%</span>
+                  ${isOver ? `<span class="text-berry-500">⚠️ 超出预算啦</span>` : `<span class="text-matcha-600">✓ 控制得很好</span>`}
+                </div>
+                <div class="w-full h-3 bg-cream rounded-full overflow-hidden border border-cocoa-100">
+                  <div class="h-full rounded-full transition-all duration-500 ${isOver ? 'bg-berry-500' : 'bg-matcha-500'}" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 今日三餐手账卡片 -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+            <h3 class="text-lg font-black text-cocoa-900 flex items-center gap-2">
+              <span>🍱</span><span>今日三餐</span>
+            </h3>
+            <button onclick="App.autoPlanToday()" class="btn-spring inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-butter-100 hover:bg-butter-200 text-cocoa-900 font-bold text-xs border border-butter-300/60">
+              <span>✨</span><span>一键规划今日三餐</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            ${slots.map((slot, idx) => {
+              const meta = MEAL_SLOTS[slot];
+              const food = this.getFoodById(plan[slot]);
+              const tip = mealTips[slot][dObj.getDate() % 3];
+              return `
+                <div class="journal-card journal-card-interactive p-4 flex flex-col justify-between min-h-[210px]">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-cream border border-cocoa-100 text-cocoa-700">
+                        <span>${meta.emoji}</span><span>${meta.label}</span>
+                      </span>
+                      ${food ? `<span class="text-xs font-black text-berry-500">${Utils.formatMoney(food.price, cur)}</span>` : ''}
+                    </div>
+                    ${food ? `
+                      <div class="flex items-center gap-3 mb-3">
+                        ${renderDishArt(food, 'w-16 h-16')}
+                        <div class="min-w-0 flex-1">
+                          <div class="font-black text-cocoa-900 text-[15px] leading-snug line-clamp-2">${Utils.escapeHTML(food.name)}</div>
+                          <div class="flex flex-wrap gap-1 mt-1.5">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${DINING_METHODS[food.diningMethod]?.badge || 'bg-cream'}">${DINING_METHODS[food.diningMethod]?.emoji} ${DINING_METHODS[food.diningMethod]?.label}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cream text-cocoa-500">${food.category}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="text-[11px] font-bold text-cocoa-500 bg-cream/80 rounded-xl px-3 py-2 mb-3">
+                        🧸 ${Utils.escapeHTML(food.note || tip)}
+                      </div>
+                    ` : `
+                      <div class="py-5 text-center">
+                        <div class="text-3xl mb-1 opacity-40">🍽️</div>
+                        <div class="text-xs font-bold text-cocoa-300">还没决定吃什么呀</div>
+                      </div>
+                    `}
+                  </div>
+                  <div class="flex items-center gap-2 pt-2 border-t border-cocoa-100/70">
+                    ${food ? `
+                      <button onclick="App.rerollSingleSlot('${today}', '${slot}')" class="flex-1 btn-spring py-2 rounded-xl bg-cream hover:bg-butter-100 text-cocoa-700 font-bold text-xs">🔄 换一个</button>
+                      <button onclick="App.openLogModal({foodId:'${food.id}', slot:'${slot}', date:'${today}'})" class="flex-1 btn-spring py-2 rounded-xl bg-matcha-100 hover:bg-matcha-300/60 text-matcha-600 font-bold text-xs">✓ 已吃记账</button>
+                      <button onclick="App.setMealSlot('${today}', '${slot}', null); App.renderCurrentPage();" class="btn-spring w-8 h-8 rounded-xl bg-cream hover:bg-berry-50 text-cocoa-300 hover:text-berry-500 text-xs flex items-center justify-center" title="清空">✕</button>
+                    ` : `
+                      <button onclick="App.rerollSingleSlot('${today}', '${slot}')" class="flex-1 btn-spring py-2.5 rounded-xl bg-berry-100 hover:bg-berry-200 text-berry-600 font-bold text-xs">🎲 帮我抽一顿</button>
+                      <button onclick="App.openPickFoodModal('${today}', '${slot}')" class="flex-1 btn-spring py-2.5 rounded-xl bg-cream hover:bg-butter-100 text-cocoa-700 font-bold text-xs">手动选择</button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 快捷入口胶囊栏 -->
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="App.navigate('recipes')" class="btn-spring px-4 py-2.5 rounded-2xl bg-white border border-cocoa-100 shadow-sm text-xs font-bold text-cocoa-700 flex items-center gap-2 hover:bg-butter-50">
+              <span>📖</span><span>我的菜谱 (${this.state.recipes.length})</span>
+            </button>
+            <button onclick="App.navigate('shopping')" class="btn-spring px-4 py-2.5 rounded-2xl bg-white border border-cocoa-100 shadow-sm text-xs font-bold text-cocoa-700 flex items-center gap-2 hover:bg-berry-50">
+              <span>🛒</span><span>购物清单 (${uncheckedShop} 待买)</span>
+            </button>
+            <button onclick="App.navigate('records')" class="btn-spring px-4 py-2.5 rounded-2xl bg-white border border-cocoa-100 shadow-sm text-xs font-bold text-cocoa-700 flex items-center gap-2 hover:bg-matcha-50">
+              <span>📊</span><span>饮食统计 (${this.state.logs.length} 条)</span>
+            </button>
+            <button onclick="App.navigate('fridge')" class="btn-spring px-4 py-2.5 rounded-2xl bg-white border border-cocoa-100 shadow-sm text-xs font-bold text-cocoa-700 flex items-center gap-2 hover:bg-cream">
+              <span>🧊</span><span>冰箱库存 (${this.state.fridge.filter(i=>i.status==='active').length})</span>
+            </button>
+          </div>
+        `;
+      },
+
+      petFanxi() {
+        const stage = document.getElementById('home-fanxi-stage');
+        if (!stage) return;
+        stage.classList.remove('fanxi-hop');
+        void stage.offsetWidth;
+        stage.classList.add('fanxi-hop');
+
+        // 飘出小爱心
+        for (let i = 0; i < 3; i++) {
+          const h = document.createElement('span');
+          h.className = 'floating-heart text-lg';
+          h.textContent = ['💗', '🍓', '✨'][i];
+          h.style.left = `${45 + Math.random() * 40}px`;
+          h.style.top = '18px';
+          h.style.setProperty('--dx', `${(Math.random() - 0.5) * 60}px`);
+          stage.appendChild(h);
+          setTimeout(() => h.remove(), 1050);
+        }
+        const quips = [
+          '摸摸头~ 今天也要开心吃饭哦！',
+          '杋嘻的胸口爱心都是你的好吃运气！',
+          '饿了就快点「今天吃什么？」吧~',
+          '喝口温水再继续挑选美味吧！'
+        ];
+        FanxiEngine.say('excited', quips[Math.floor(Math.random() * quips.length)], 2200);
+      },
+
+      autoPlanToday() {
+        const today = Utils.todayStr();
+        const budget = Number(this.state.settings.dailyBudget) || 80;
+        const pool = [...this.state.foods].sort(() => Math.random() - 0.5);
+        const picks = [];
+        let spent = 0;
+        const maxPerMeal = budget / 2.2;
+        for (const f of pool) {
+          if (picks.length >= 3) break;
+          if (!picks.includes(f.id) && (spent + Number(f.price) <= budget || f.price <= maxPerMeal)) {
+            picks.push(f.id);
+            spent += Number(f.price) || 0;
+          }
+        }
+        while (picks.length < 3 && pool[picks.length]) {
+          picks.push(pool[picks.length].id);
+        }
+        this.setMealSlot(today, 'breakfast', picks[0]);
+        this.setMealSlot(today, 'lunch', picks[1]);
+        this.setMealSlot(today, 'dinner', picks[2]);
+        this.renderCurrentPage();
+        FanxiEngine.say('excited', '今日三餐已经帮你搭配好啦！快看看喜不喜欢~');
+      },
+
+      rerollSingleSlot(dateStr, slot) {
+        const plan = this.getDayPlan(dateStr);
+        const exclude = new Set([plan.breakfast, plan.lunch, plan.dinner].filter(Boolean));
+        const candidates = this.state.foods.filter(f => !exclude.has(f.id));
+        const pool = candidates.length ? candidates : this.state.foods;
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        if (picked) {
+          this.setMealSlot(dateStr, slot, picked.id);
+          this.renderCurrentPage();
+          FanxiEngine.say('happy', `换成「${picked.name}」啦！看起来好好吃~`);
+        }
+      },
+
+      openQuickBudgetModal() {
+        this.openModal(`
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-black text-cocoa-900">👛 修改预算设置</h3>
+              <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-cream text-cocoa-500">✕</button>
+            </div>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-cocoa-500 mb-1.5">今日预算 (${CURRENCIES[this.state.settings.currency].symbol})</label>
+                <input id="qb-daily" type="number" min="1" value="${this.state.settings.dailyBudget}" class="w-full px-4 py-3 rounded-2xl bg-cream border border-cocoa-100 font-bold text-cocoa-900 focus:outline-none focus:border-berry-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-cocoa-500 mb-1.5">每周预算 (${CURRENCIES[this.state.settings.currency].symbol})</label>
+                <input id="qb-weekly" type="number" min="1" value="${this.state.settings.weeklyBudget}" class="w-full px-4 py-3 rounded-2xl bg-cream border border-cocoa-100 font-bold text-cocoa-900 focus:outline-none focus:border-berry-400" />
+              </div>
+              <button onclick="App.saveQuickBudget()" class="w-full btn-spring py-3 rounded-2xl bg-berry-500 text-white font-black shadow-berry">保存预算</button>
+            </div>
+          </div>
+        `, 'max-w-sm');
+      },
+      saveQuickBudget() {
+        const d = Math.max(1, Number(document.getElementById('qb-daily')?.value) || 80);
+        const w = Math.max(1, Number(document.getElementById('qb-weekly')?.value) || 500);
+        this.state.settings.dailyBudget = d;
+        this.state.settings.weeklyBudget = w;
+        this.persist();
+        this.closeModal();
+        this.renderCurrentPage();
+        FanxiEngine.say('happy', '预算更新好啦，我会帮你精打细算的！');
+      },
+
+      /* =================================================================
+       * 9. 食物推荐与抽签算法 + 三阶段动画模态框 (Oracle)
+       * ================================================================= */
+      getFilteredCandidates() {
+        const f = this.oracleFilters;
+        const activeFridge = this.state.fridge.filter(i => i.status === 'active');
+        const recentDates = [Utils.todayStr(), Utils.addDays(Utils.todayStr(), -1), Utils.addDays(Utils.todayStr(), -2)];
+        const recentNames = new Set(this.state.logs.filter(l => recentDates.includes(l.date)).map(l => l.dishName));
+
+        let list = this.state.foods.filter(item => {
+          if (f.category !== '全部' && item.category !== f.category && !(item.categoriesExtra || []).includes(f.category)) return false;
+          if (Number(item.price) > Number(f.maxPrice)) return false;
+          if (f.temp !== 'any' && item.temp !== f.temp) return false;
+          if (f.flavor !== 'any' && item.flavor !== f.flavor) return false;
+          if (f.staple !== 'any' && item.staple !== f.staple) return false;
+          if (f.diningMethod !== 'any' && item.diningMethod !== f.diningMethod) return false;
+          if (f.meat === 'yes' && !item.hasMeat) return false;
+          if (f.meat === 'no' && item.hasMeat) return false;
+          if (f.spicy !== 'any' && item.spicy !== f.spicy) return false;
+
+          if (f.mode === 'favorite' && !item.isFavorite) return false;
+          if (f.mode === 'lazy' && item.diningMethod === 'cook' && item.category !== '便利店食品') return false;
+          if (f.mode === 'avoid_recent' && recentNames.has(item.name)) return false;
+          return true;
+        });
+
+        // 计算匹配得分与理由
+        list = list.map(item => {
+          const ings = item.ingredients || [];
+          const matched = ings.filter(ing => activeFridge.some(st => Utils.ingredientsMatch(st.name, ing.name)));
+          const expiringMatched = matched.filter(ing => activeFridge.some(st => Utils.ingredientsMatch(st.name, ing.name) && Utils.diffDays(st.expiryDate) <= 3));
+          let reason = `符合你的口味和预算 (${Utils.formatMoney(item.price, this.state.settings.currency)})`;
+          if (expiringMatched.length > 0) {
+            reason = `冰箱里有快过期的「${expiringMatched.map(x=>x.name).join('、')}」，刚好先吃掉！`;
+          } else if (matched.length > 0) {
+            reason = `冰箱已有 ${matched.map(x=>x.name).join('、')}，${matched.length}/${ings.length} 食材就绪！`;
+          } else if (f.mode === 'favorite' || item.isFavorite) {
+            reason = `这是你收藏的心头好，吃起来一定会很开心！`;
+          } else if (f.mode === 'lazy') {
+            reason = `今天不想动也没关系，${DINING_METHODS[item.diningMethod]?.label}超省心！`;
+          }
+          return { item, matchedCount: matched.length, expiringCount: expiringMatched.length, reason };
+        });
+
+        if (f.mode === 'fridge') {
+          list.sort((a, b) => (b.expiringCount * 10 + b.matchedCount) - (a.expiringCount * 10 + a.matchedCount));
+        } else if (f.mode === 'budget') {
+          list.sort((a, b) => Number(a.item.price) - Number(b.item.price));
+        }
+        return list;
+      },
+
+      openOracleModal(isReroll = false) {
+        if (isReroll) {
+          this.oracleRerollCount++;
+          if (this.oracleRerollCount >= 3) {
+            FanxiEngine.say('hungry', '怎么还没决定呀！杋嘻都饿啦！');
+          }
+        } else {
+          this.oracleRerollCount = 0;
+        }
+
+        const candidates = this.getFilteredCandidates();
+        const pool = candidates.length > 0 ? candidates : this.state.foods.map(item => ({ item, matchedCount: 0, reason: '当前筛选较严格，帮你从全部美食里挑了一份惊喜！' }));
+        const winner = pool[Math.floor(Math.random() * pool.length)];
+
+        // 阶段 1：杋嘻思考
+        this.openModal(`
+          <div class="p-8 text-center">
+            <div class="mx-auto w-32 h-32 mb-3 fanxi-hop">${renderFanxiSVG('thinking', 128)}</div>
+            <div class="inline-block bg-cream border border-cocoa-100 rounded-2xl px-4 py-2 text-sm font-black text-cocoa-900">
+              「嗯……让我翻翻美食小本本！」
+            </div>
+          </div>
+        `, 'max-w-md');
+
+        // 阶段 2：卡片 3D 翻牌
+        setTimeout(() => {
+          this.openModal(`
+            <div class="p-8 text-center">
+              <div class="text-sm font-black text-berry-500 mb-5">✨ 正在为你挑选最合拍的美味…</div>
+              <div class="flex justify-center gap-3 flip-perspective mb-4">
+                ${[0, 1, 2].map(() => `
+                  <div class="w-20 h-28 rounded-2xl bg-gradient-to-br from-berry-100 to-butter-100 border-2 border-white shadow-soft flex items-center justify-center text-3xl oracle-shuffling">🍓</div>
+                `).join('')}
+              </div>
+            </div>
+          `, 'max-w-md');
+        }, 550);
+
+        // 阶段 3：揭晓结果
+        setTimeout(() => {
+          const f = winner.item;
+          const cur = this.state.settings.currency;
+          this.openModal(`
+            <div class="p-6 text-center relative overflow-hidden">
+              <div class="text-xs font-black text-berry-500 tracking-wider mb-1">🎉 今日推荐出炉！</div>
+              <div class="flex justify-center my-3 reveal-pop">
+                ${renderDishArt(f, 'w-28 h-28')}
+              </div>
+              <h3 class="text-2xl font-black text-cocoa-900 mb-1">${Utils.escapeHTML(f.name)}</h3>
+              <div class="flex flex-wrap justify-center gap-1.5 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-berry-100 text-berry-600">${Utils.formatMoney(f.price, cur)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${DINING_METHODS[f.diningMethod]?.badge}">${DINING_METHODS[f.diningMethod]?.emoji} ${DINING_METHODS[f.diningMethod]?.label}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cream text-cocoa-500">${f.category}</span>
+              </div>
+              <div class="bg-cream border border-cocoa-100 rounded-2xl p-3 mb-4 text-left flex items-center gap-3">
+                <div class="shrink-0">${renderFanxiSVG('excited', 48)}</div>
+                <p class="text-xs font-bold text-cocoa-700 leading-relaxed">${Utils.escapeHTML(winner.reason)}</p>
+              </div>
+              <div class="text-[11px] font-bold text-cocoa-500 mb-2">安排到今天哪一餐？</div>
+              <div class="grid grid-cols-3 gap-2 mb-3">
+                <button onclick="App.acceptOracle('${f.id}', 'breakfast')" class="btn-spring py-2.5 rounded-xl bg-butter-100 hover:bg-butter-200 text-cocoa-900 font-bold text-xs">🌅 早餐</button>
+                <button onclick="App.acceptOracle('${f.id}', 'lunch')" class="btn-spring py-2.5 rounded-xl bg-berry-500 hover:bg-berry-600 text-white font-bold text-xs shadow-berry">☀️ 午餐</button>
+                <button onclick="App.acceptOracle('${f.id}', 'dinner')" class="btn-spring py-2.5 rounded-xl bg-matcha-100 hover:bg-matcha-300/60 text-matcha-600 font-bold text-xs">🌙 晚餐</button>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="App.toggleFoodFav('${f.id}'); App.openOracleModal(false);" class="flex-1 btn-spring py-2.5 rounded-xl bg-cream text-cocoa-700 font-bold text-xs border border-cocoa-100">
+                  ${f.isFavorite ? '💖 已收藏' : '🤍 收藏'}
+                </button>
+                <button onclick="App.openOracleModal(true)" class="flex-1 btn-spring py-2.5 rounded-xl bg-cream text-cocoa-700 font-bold text-xs border border-cocoa-100">🔄 重新抽选</button>
+              </div>
+            </div>
+          `, 'max-w-md');
+        }, 1250);
+      },
+
+      acceptOracle(foodId, slot) {
+        this.setMealSlot(Utils.todayStr(), slot, foodId);
+        this.closeModal();
+        this.renderCurrentPage();
+        FanxiEngine.say('excited', '哇！这个看起来好好吃！已帮你安排进今天菜单~');
+      },
+
+      toggleFoodFav(id) {
+        const f = this.getFoodById(id);
+        if (!f) return;
+        f.isFavorite = !f.isFavorite;
+        this.persist();
+        this.renderCurrentPage();
+        FanxiEngine.say(f.isFavorite ? 'holding' : 'happy', f.isFavorite ? `已收藏「${f.name}」啦！` : `已取消收藏「${f.name}」`);
+      },
+
+      /* =================================================================
+       * 10. PAGE 2: 今天吃什么 & 全部食物库 (discover)
+       * ================================================================= */
+      renderDiscoverPage() {
+        const cur = this.state.settings.currency;
+        const modes = [
+          { id: 'random', icon: '🎲', label: '完全随机' },
+          { id: 'taste', icon: '😋', label: '按口味推荐' },
+          { id: 'budget', icon: '👛', label: '按预算推荐' },
+          { id: 'fridge', icon: '🧊', label: '按现有食材' },
+          { id: 'favorite', icon: '💖', label: '从收藏推荐' },
+          { id: 'avoid_recent', icon: '🔄', label: '避免近期吃过' },
+          { id: 'lazy', icon: '🛵', label: '今天不想动' }
+        ];
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-2xl font-black text-cocoa-900">今天吃什么？</h2>
+              <p class="text-xs font-bold text-cocoa-500 mt-0.5">智能筛选推荐 · 共 ${this.state.foods.length} 道美味库存</p>
+            </div>
+            <div class="inline-flex p-1 rounded-2xl bg-white border border-cocoa-100 shadow-sm">
+              <button onclick="App.discoverTab='recommend'; App.renderCurrentPage();" class="px-4 py-2 rounded-xl text-xs font-black btn-spring ${this.discoverTab==='recommend'?'bg-berry-500 text-white':'text-cocoa-500'}">✨ 智能推荐</button>
+              <button onclick="App.discoverTab='catalog'; App.renderCurrentPage();" class="px-4 py-2 rounded-xl text-xs font-black btn-spring ${this.discoverTab==='catalog'?'bg-berry-500 text-white':'text-cocoa-500'}">🍱 全部食物库</button>
+            </div>
+          </div>
+
+          ${this.discoverTab === 'recommend' ? (() => {
+            const f = this.oracleFilters;
+            const matches = this.getFilteredCandidates();
+            return `
+              <!-- 7 种推荐模式 -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mb-5">
+                ${modes.map(m => `
+                  <button onclick="App.oracleFilters.mode='${m.id}'; App.renderCurrentPage();" class="btn-spring p-3 rounded-2xl border text-center ${f.mode===m.id ? 'bg-berry-100 border-berry-300 text-berry-600 shadow-sm' : 'bg-white border-cocoa-100 text-cocoa-700 hover:bg-cream'}">
+                    <div class="text-xl mb-1">${m.icon}</div>
+                    <div class="text-[11px] font-black leading-tight">${m.label}</div>
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- 8 项筛选条件卡片 -->
+              <div class="journal-card p-5 mb-6">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                  <div>
+                    <label class="text-[11px] font-bold text-cocoa-500 block mb-1">想吃类型</label>
+                    <select onchange="App.oracleFilters.category=this.value; App.renderCurrentPage();" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100 text-xs font-bold text-cocoa-900">
+                      <option value="全部" ${f.category==='全部'?'selected':''}>全部分类</option>
+                      ${FOOD_CATEGORIES.map(c => `<option value="${c}" ${f.category===c?'selected':''}>${c}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-cocoa-500 block mb-1">预算上限 (${Utils.formatMoney(f.maxPrice, cur)})</label>
+                    <input type="range" min="10" max="120" step="2" value="${f.maxPrice}" oninput="App.oracleFilters.maxPrice=Number(this.value); App.renderCurrentPage();" class="w-full accent-[#F4728A] mt-2" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-cocoa-500 block mb-1">冷热偏好</label>
+                    <select onchange="App.oracleFilters.temp=this.value; App.renderCurrentPage();" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100 text-xs font-bold text-cocoa-900">
+                      <option value="any" ${f.temp==='any'?'selected':''}>不限冷热</option>
+                      <option value="hot" ${f.temp==='hot'?'selected':''}>热的</option>
+                      <option value="cold" ${f.temp==='cold'?'selected':''}>冷的</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-cocoa-500 block mb-1">口味轻重</label>
+                    <select onchange="App.oracleFilters.flavor=this.value; App.renderCurrentPage();" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100 text-xs font-bold text-cocoa-900">
+                      <option value="any" ${f.flavor==='any'?'selected':''}>不限口味</option>
+                      <option value="light" ${f.flavor==='light'?'selected':''}>清淡</option>
+                      <option value="heavy" ${f.flavor==='heavy'?'selected':''}>重口味</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-cocoa-500 block mb-1">主食偏好</label>
+                    <select onchange="App.oracleFilters.staple=this.value; App.renderCurrentPage();" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100 text-xs font-bold text-cocoa-900">
+                      <option value="any" ${f.staple==='any'?'selected':''}>不限主食</option>
+                      <option value="rice" ${f.staple==='rice'?'selected':''}>米饭类</option>
+                      <option value="noodle" ${f.staple==='noodle'?'selected':''}>面食类</option>
+                      <option value="other" ${f.staple==='other'?'selected':''}>其他/轻食</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-cocoa-500 block mb-1">用餐方式</label>
+                    <select onchange="App.oracleFilters.diningMethod=this.value; App.renderCurrentPage();" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100 text-xs font-bold text-cocoa-900">
+                      <option value="any" ${f.diningMethod==='any'?'selected':''}>不限方式</option>
+                      <option value="cook" ${f.diningMethod==='cook'?'selected':''}>自己做</option>
+                      <option value="takeout" ${f.diningMethod==='takeout'?'selected':''}>点外卖</option>
+                      <option value="dineout" ${f.diningMethod==='dineout'?'selected':''}>去餐厅</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-cocoa-500 block mb-1">吃不吃肉</label>
+                    <select onchange="App.oracleFilters.meat=this.value; App.renderCurrentPage();" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100 text-xs font-bold text-cocoa-900">
+                      <option value="any" ${f.meat==='any'?'selected':''}>不限</option>
+                      <option value="yes" ${f.meat==='yes'?'selected':''}>想吃肉</option>
+                      <option value="no" ${f.meat==='no'?'selected':''}>素食/无肉</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-cocoa-500 block mb-1">吃不吃辣</label>
+                    <select onchange="App.oracleFilters.spicy=this.value; App.renderCurrentPage();" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100 text-xs font-bold text-cocoa-900">
+                      <option value="any" ${f.spicy==='any'?'selected':''}>不限辣度</option>
+                      <option value="none" ${f.spicy==='none'?'selected':''}>不辣</option>
+                      <option value="mild" ${f.spicy==='mild'?'selected':''}>微辣</option>
+                      <option value="spicy" ${f.spicy==='spicy'?'selected':''}>香辣</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cocoa-100">
+                  <div class="text-xs font-bold text-cocoa-500">当前符合条件：<span class="text-berry-500 font-black">${matches.length}</span> 道美味</div>
+                  <button onclick="App.openOracleModal()" class="btn-spring px-6 py-2.5 rounded-full bg-gradient-to-r from-berry-400 to-berry-500 text-white font-black text-sm shadow-berry">
+                    🎲 让杋嘻抽选！
+                  </button>
+                </div>
+              </div>
+
+              <!-- 候选美食预览 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${matches.length === 0 ? `
+                  <div class="col-span-full journal-card p-8 text-center">
+                    <div class="w-20 h-20 mx-auto mb-2">${renderFanxiSVG('thinking', 80)}</div>
+                    <div class="font-black text-cocoa-900">暂时没有完全符合条件的食物哦</div>
+                    <button onclick="App.oracleFilters={mode:'random',category:'全部',maxPrice:100,temp:'any',flavor:'any',staple:'any',diningMethod:'any',meat:'any',spicy:'any'}; App.renderCurrentPage();" class="mt-3 btn-spring px-4 py-2 rounded-full bg-berry-100 text-berry-600 font-bold text-xs">重置筛选条件</button>
+                  </div>
+                ` : matches.slice(0, 18).map(({ item, matchedCount, reason }) => `
+                  <div class="journal-card journal-card-interactive p-4 flex flex-col justify-between">
+                    <div class="flex items-start gap-3 mb-3">
+                      ${renderDishArt(item, 'w-14 h-14')}
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-start justify-between gap-1">
+                          <h4 class="font-black text-cocoa-900 text-sm leading-snug truncate">${Utils.escapeHTML(item.name)}</h4>
+                          <button onclick="App.toggleFoodFav('${item.id}')" class="text-base shrink-0">${item.isFavorite ? '💖' : '🤍'}</button>
+                        </div>
+                        <div class="flex flex-wrap gap-1 mt-1">
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-berry-50 text-berry-600">${Utils.formatMoney(item.price, cur)}</span>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${DINING_METHODS[item.diningMethod]?.badge}">${DINING_METHODS[item.diningMethod]?.label}</span>
+                          ${matchedCount > 0 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-matcha-100 text-matcha-600">冰箱已有${matchedCount}样</span>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-cocoa-100/70">
+                      <span class="text-[11px] font-bold text-cocoa-300 truncate pr-2">${Utils.escapeHTML(item.tasteTags?.join(' · ') || item.category)}</span>
+                      <button onclick="App.openAssignMealModal('${item.id}')" class="btn-spring px-3 py-1.5 rounded-xl bg-cream hover:bg-berry-100 text-cocoa-700 hover:text-berry-600 font-bold text-[11px] shrink-0">+ 安排今天</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          })() : (() => {
+            const list = this.state.foods.filter(item => {
+              if (this.foodCatFilter !== '全部' && item.category !== this.foodCatFilter && !(item.categoriesExtra || []).includes(this.foodCatFilter)) return false;
+              if (this.foodFavOnly && !item.isFavorite) return false;
+              if (this.foodSearch && !item.name.toLowerCase().includes(this.foodSearch.toLowerCase())) return false;
+              return true;
+            });
+            return `
+              <!-- 食物库工具栏 -->
+              <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                <input type="text" value="${Utils.escapeHTML(this.foodSearch)}" oninput="App.foodSearch=this.value; App.renderCurrentPage();" placeholder="搜索菜品名称…" class="flex-1 px-4 py-2.5 rounded-2xl bg-white border border-cocoa-100 text-sm font-bold focus:outline-none focus:border-berry-400" />
+                <div class="flex gap-2">
+                  <button onclick="App.foodFavOnly=!App.foodFavOnly; App.renderCurrentPage();" class="btn-spring px-4 py-2.5 rounded-2xl border text-xs font-bold ${this.foodFavOnly ? 'bg-berry-100 border-berry-300 text-berry-600' : 'bg-white border-cocoa-100 text-cocoa-700'}">💖 只看收藏</button>
+                  <button onclick="App.openFoodFormModal()" class="btn-spring px-4 py-2.5 rounded-2xl bg-berry-500 text-white text-xs font-black shadow-berry">+ 添加食物</button>
+                </div>
+              </div>
+              <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-4">
+                ${['全部', ...FOOD_CATEGORIES].map(cat => `
+                  <button onclick="App.foodCatFilter='${cat}'; App.renderCurrentPage();" class="btn-spring whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold border ${this.foodCatFilter===cat ? 'bg-cocoa-900 text-white border-cocoa-900' : 'bg-white text-cocoa-700 border-cocoa-100'}">${cat}</button>
+                `).join('')}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${list.map(item => `
+                  <div class="journal-card p-4 flex flex-col justify-between">
+                    <div class="flex items-start gap-3 mb-3">
+                      ${renderDishArt(item, 'w-14 h-14')}
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-start justify-between">
+                          <h4 class="font-black text-cocoa-900 text-sm truncate">${Utils.escapeHTML(item.name)}</h4>
+                          <button onclick="App.toggleFoodFav('${item.id}')" class="text-sm">${item.isFavorite ? '💖' : '🤍'}</button>
+                        </div>
+                        <div class="text-xs font-bold text-berry-500 mt-0.5">${Utils.formatMoney(item.price, cur)} · <span class="text-cocoa-500">${item.category}</span></div>
+                        <div class="text-[10px] text-cocoa-300 mt-1 truncate">${Utils.escapeHTML((item.tasteTags || []).join(' / '))}</div>
+                      </div>
+                    </div>
+                    <div class="flex gap-1.5 pt-2 border-t border-cocoa-100/70">
+                      <button onclick="App.openAssignMealModal('${item.id}')" class="flex-1 btn-spring py-1.5 rounded-xl bg-cream hover:bg-matcha-100 text-cocoa-700 text-[11px] font-bold">安排</button>
+                      <button onclick="App.openFoodFormModal('${item.id}')" class="flex-1 btn-spring py-1.5 rounded-xl bg-cream hover:bg-butter-100 text-cocoa-700 text-[11px] font-bold">编辑</button>
+                      <button onclick="App.deleteFood('${item.id}')" class="btn-spring px-3 py-1.5 rounded-xl bg-cream hover:bg-berry-50 text-cocoa-300 hover:text-berry-500 text-[11px] font-bold">删</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          })()}
+        `;
+      },
+
+      openAssignMealModal(foodId) {
+        const f = this.getFoodById(foodId);
+        if (!f) return;
+        this.openModal(`
+          <div class="p-6 text-center">
+            <h3 class="font-black text-cocoa-900 mb-1">安排「${Utils.escapeHTML(f.name)}」</h3>
+            <p class="text-xs text-cocoa-500 mb-4">要放在今天的哪一餐呢？</p>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="App.setMealSlot('${Utils.todayStr()}','breakfast','${f.id}'); App.closeModal(); App.renderCurrentPage(); FanxiEngine.say('happy','已安排到今天早餐！');" class="btn-spring py-3 rounded-2xl bg-butter-100 font-black text-xs text-cocoa-900">🌅 早餐</button>
+              <button onclick="App.setMealSlot('${Utils.todayStr()}','lunch','${f.id}'); App.closeModal(); App.renderCurrentPage(); FanxiEngine.say('happy','已安排到今天午餐！');" class="btn-spring py-3 rounded-2xl bg-berry-100 font-black text-xs text-berry-600">☀️ 午餐</button>
+              <button onclick="App.setMealSlot('${Utils.todayStr()}','dinner','${f.id}'); App.closeModal(); App.renderCurrentPage(); FanxiEngine.say('happy','已安排到今天晚餐！');" class="btn-spring py-3 rounded-2xl bg-matcha-100 font-black text-xs text-matcha-600">🌙 晚餐</button>
+            </div>
+          </div>
+        `, 'max-w-sm');
+      },
+
+      openPickFoodModal(dateStr, slot) {
+        this.openModal(`
+          <div class="p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-black text-cocoa-900">选择 ${MEAL_SLOTS[slot].emoji} ${MEAL_SLOTS[slot].label}</h3>
+              <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-cream text-cocoa-500">✕</button>
+            </div>
+            <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+              ${this.state.foods.map(f => `
+                <button onclick="App.setMealSlot('${dateStr}','${slot}','${f.id}'); App.closeModal(); App.renderCurrentPage(); FanxiEngine.say('happy','选好「${f.name}」啦！');" class="w-full btn-spring p-2.5 rounded-2xl bg-cream/70 hover:bg-berry-50 border border-cocoa-100 flex items-center gap-3 text-left">
+                  ${renderDishArt(f, 'w-11 h-11')}
+                  <div class="flex-1 min-w-0">
+                    <div class="font-bold text-sm text-cocoa-900 truncate">${Utils.escapeHTML(f.name)}</div>
+                    <div class="text-[11px] text-cocoa-500">${f.category} · ${Utils.formatMoney(f.price, this.state.settings.currency)}</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `);
+      },
+
+      openFoodFormModal(editId = null) {
+        const f = editId ? this.getFoodById(editId) : {
+          name: '', category: '家常菜', price: 20, diningMethod: 'cook', temp: 'hot',
+          flavor: 'light', staple: 'rice', hasMeat: true, spicy: 'none', filling: 4,
+          difficulty: 1, tasteTags: [], note: '', illustrationType: 'rice_bowl', ingredients: []
+        };
+        this.openModal(`
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-black text-cocoa-900">${editId ? '✏️ 编辑食物' : '➕ 添加新食物'}</h3>
+              <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-cream text-cocoa-500">✕</button>
+            </div>
+            <div class="space-y-3 text-xs font-bold">
+              <input id="ff-id" type="hidden" value="${editId || ''}" />
+              <div>
+                <label class="text-cocoa-500 block mb-1">菜品名称 *</label>
+                <input id="ff-name" value="${Utils.escapeHTML(f.name)}" placeholder="例如：草莓奶油松饼" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-100 font-bold text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-cocoa-500 block mb-1">分类</label>
+                  <select id="ff-cat" class="w-full px-3 py-2.5 rounded-xl bg-cream border border-cocoa-100 font-bold">
+                    ${FOOD_CATEGORIES.map(c => `<option value="${c}" ${f.category===c?'selected':''}>${c}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-cocoa-500 block mb-1">预计价格</label>
+                  <input id="ff-price" type="number" min="0" value="${f.price}" class="w-full px-3 py-2.5 rounded-xl bg-cream border border-cocoa-100 font-bold" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-cocoa-500 block mb-1">方式</label>
+                  <select id="ff-method" class="w-full px-2 py-2 rounded-xl bg-cream border border-cocoa-100">
+                    <option value="cook" ${f.diningMethod==='cook'?'selected':''}>自己做</option>
+                    <option value="takeout" ${f.diningMethod==='takeout'?'selected':''}>外卖</option>
+                    <option value="dineout" ${f.diningMethod==='dineout'?'selected':''}>餐厅</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-cocoa-500 block mb-1">插画风格</label>
+                  <select id="ff-art" class="w-full px-2 py-2 rounded-xl bg-cream border border-cocoa-100">
+                    ${ILLUSTRATION_TYPES.map(a => `<option value="${a.id}" ${f.illustrationType===a.id?'selected':''}>${a.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-cocoa-500 block mb-1">冷热</label>
+                  <select id="ff-temp" class="w-full px-2 py-2 rounded-xl bg-cream border border-cocoa-100">
+                    <option value="hot" ${f.temp==='hot'?'selected':''}>热的</option>
+                    <option value="cold" ${f.temp==='cold'?'selected':''}>冷的</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="text-cocoa-500 block mb-1">口味标签（用逗号分隔）</label>
+                <input id="ff-tags" value="${Utils.escapeHTML((f.tasteTags||[]).join('，'))}" placeholder="酸甜，下饭，奶香" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-cocoa-100" />
+              </div>
+              <div>
+                <label class="text-cocoa-500 block mb-1">所需食材（每行一个，如：番茄 2 个）</label>
+                <textarea id="ff-ings" rows="3" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-cocoa-100" placeholder="番茄 2 个&#10;鸡蛋 2 个">${(f.ingredients||[]).map(i=>`${i.name} ${i.qty} ${i.unit}`).join('\n')}</textarea>
+              </div>
+              <div>
+                <label class="text-cocoa-500 block mb-1">小备注</label>
+                <input id="ff-note" value="${Utils.escapeHTML(f.note || '')}" placeholder="杋嘻的小提示…" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-cocoa-100" />
+              </div>
+              <button onclick="App.saveFoodForm()" class="w-full btn-spring py-3 rounded-2xl bg-berry-500 text-white font-black text-sm shadow-berry">保存食物</button>
+            </div>
+          </div>
+        `);
+      },
+      saveFoodForm() {
+        const name = document.getElementById('ff-name')?.value.trim();
+        if (!name) { FanxiEngine.say('thinking', '要给美食起个名字哦！'); return; }
+        const editId = document.getElementById('ff-id')?.value;
+        const rawIngs = (document.getElementById('ff-ings')?.value || '').split('\n').map(l => l.trim()).filter(Boolean);
+        const ingredients = rawIngs.map(line => {
+          const parts = line.split(/\s+/);
+          return { name: parts[0], qty: Number(parts[1]) || 1, unit: parts[2] || '份' };
+        });
+        const data = {
+          name,
+          category: document.getElementById('ff-cat').value,
+          price: Number(document.getElementById('ff-price').value) || 0,
+          diningMethod: document.getElementById('ff-method').value,
+          illustrationType: document.getElementById('ff-art').value,
+          temp: document.getElementById('ff-temp').value,
+          flavor: 'light', staple: 'other', hasMeat: true, spicy: 'none', filling: 4, difficulty: 1,
+          tasteTags: (document.getElementById('ff-tags').value || '').split(/[,，、\s]+/).filter(Boolean),
+          ingredients,
+          note: document.getElementById('ff-note').value.trim()
+        };
+        if (editId) {
+          const idx = this.state.foods.findIndex(x => x.id === editId);
+          if (idx >= 0) this.state.foods[idx] = { ...this.state.foods[idx], ...data };
+        } else {
+          this.state.foods.unshift({ id: Utils.uid('f'), isFavorite: false, ...data });
+        }
+        this.persist();
+        this.closeModal();
+        this.renderCurrentPage();
+        FanxiEngine.say('happy', `食物「${name}」保存好啦！`);
+      },
+      deleteFood(id) {
+        const f = this.getFoodById(id);
+        this.confirmDialog('删除这道食物？', `确定从食物库中删除「${f?.name || ''}」吗？`, () => {
+          this.state.foods = this.state.foods.filter(x => x.id !== id);
+          this.persist();
+          this.renderCurrentPage();
+        }, '确认删除');
+      },
+
+      /* =================================================================
+       * 11. PAGE 3: 我的菜谱 (recipes)
+       * ================================================================= */
+      renderRecipesPage() {
+        const cur = this.state.settings.currency;
+        const list = this.state.recipes.filter(r => {
+          if (this.recipesTab === 'preset' && !r.isPreset) return false;
+          if (this.recipesTab === 'mine' && r.isPreset) return false;
+          if (this.recipeFavOnly && !r.isFavorite) return false;
+          if (this.recipeSearch && !r.name.toLowerCase().includes(this.recipeSearch.toLowerCase())) return false;
+          return true;
+        });
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-2xl font-black text-cocoa-900">我的菜谱</h2>
+              <p class="text-xs font-bold text-cocoa-500 mt-0.5">收藏喜欢的做法，冰箱缺料还能一键加清单</p>
+            </div>
+            <div class="inline-flex p-1 rounded-2xl bg-white border border-cocoa-100 shadow-sm">
+              <button onclick="App.recipesTab='mine'; App.renderCurrentPage();" class="px-4 py-2 rounded-xl text-xs font-black btn-spring ${this.recipesTab==='mine'?'bg-berry-500 text-white':'text-cocoa-500'}">我的菜谱</button>
+              <button onclick="App.recipesTab='preset'; App.renderCurrentPage();" class="px-4 py-2 rounded-xl text-xs font-black btn-spring ${this.recipesTab==='preset'?'bg-berry-500 text-white':'text-cocoa-500'}">🧸 杋嘻推荐</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 mb-5">
+            <input type="text" value="${Utils.escapeHTML(this.recipeSearch)}" oninput="App.recipeSearch=this.value; App.renderCurrentPage();" placeholder="搜索菜谱名称…" class="flex-1 px-4 py-2.5 rounded-2xl bg-white border border-cocoa-100 text-sm font-bold" />
+            <div class="flex gap-2">
+              <button onclick="App.recipeFavOnly=!App.recipeFavOnly; App.renderCurrentPage();" class="btn-spring px-4 py-2.5 rounded-2xl border text-xs font-bold ${this.recipeFavOnly?'bg-berry-100 border-berry-300 text-berry-600':'bg-white border-cocoa-100 text-cocoa-700'}">💖 仅收藏</button>
+              <button onclick="App.openRecipeFormModal()" class="btn-spring px-4 py-2.5 rounded-2xl bg-berry-500 text-white text-xs font-black shadow-berry">+ 添加菜谱</button>
+            </div>
+          </div>
+
+          ${list.length === 0 ? `
+            <div class="journal-card p-10 text-center">
+              <div class="w-24 h-24 mx-auto mb-3">${renderFanxiSVG('holding', 96)}</div>
+              <h3 class="font-black text-cocoa-900 mb-1">${this.recipesTab==='mine' ? '还没有自己收藏的菜谱呢' : '没有找到匹配的菜谱'}</h3>
+              <p class="text-xs text-cocoa-500 mb-4">快去「杋嘻推荐」里看看，或者亲自写下你的拿手菜吧！</p>
+              <div class="flex justify-center gap-2">
+                <button onclick="App.recipesTab='preset'; App.renderCurrentPage();" class="btn-spring px-4 py-2 rounded-full bg-butter-100 text-cocoa-900 font-bold text-xs">看杋嘻推荐</button>
+                <button onclick="App.openRecipeFormModal()" class="btn-spring px-4 py-2 rounded-full bg-berry-500 text-white font-bold text-xs">添加菜谱</button>
+              </div>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${list.map(r => `
+                <div class="journal-card journal-card-interactive p-4 flex flex-col justify-between cursor-pointer" onclick="App.openRecipeDetail('${r.id}')">
+                  <div>
+                    <div class="flex items-start gap-3 mb-3">
+                      ${renderDishArt(r, 'w-16 h-16')}
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-start justify-between gap-1">
+                          <h4 class="font-black text-cocoa-900 text-[15px] leading-snug">${Utils.escapeHTML(r.name)}</h4>
+                          <button onclick="event.stopPropagation(); App.toggleRecipeFav('${r.id}');" class="text-base">${r.isFavorite?'💖':'🤍'}</button>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 mt-1.5 text-[11px] font-bold">
+                          <span class="px-2 py-0.5 rounded-full bg-butter-100 text-cocoa-700">⏱️ ${r.time}分钟</span>
+                          <span class="px-2 py-0.5 rounded-full bg-berry-50 text-berry-600">${Utils.formatMoney(r.cost, cur)}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 mb-2">
+                      ${(r.tasteTags||[]).map(t => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cream text-cocoa-500">#${Utils.escapeHTML(t)}</span>`).join('')}
+                    </div>
+                  </div>
+                  <div class="text-[11px] font-bold text-cocoa-300 pt-2 border-t border-cocoa-100/70">
+                    共 ${(r.ingredients||[]).length} 种食材 · ${(r.steps||[]).length} 个步骤
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        `;
+      },
+
+      toggleRecipeFav(id) {
+        const r = this.state.recipes.find(x => x.id === id);
+        if (!r) return;
+        r.isFavorite = !r.isFavorite;
+        this.persist();
+        this.renderCurrentPage();
+      },
+
+      openRecipeDetail(id) {
+        const r = this.state.recipes.find(x => x.id === id);
+        if (!r) return;
+        const activeFridge = this.state.fridge.filter(i => i.status === 'active');
+        const missing = (r.ingredients || []).filter(ing => !activeFridge.some(st => Utils.ingredientsMatch(st.name, ing.name)));
+
+        this.openModal(`
+          <div class="p-6">
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                ${renderDishArt(r, 'w-16 h-16')}
+                <div>
+                  <h3 class="text-lg font-black text-cocoa-900">${Utils.escapeHTML(r.name)}</h3>
+                  <div class="text-xs font-bold text-cocoa-500 mt-0.5">⏱️ ${r.time} 分钟 · 约 ${Utils.formatMoney(r.cost, this.state.settings.currency)}</div>
+                </div>
+              </div>
+              <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-cream text-cocoa-500">✕</button>
+            </div>
+
+            <div class="bg-cream rounded-2xl p-4 mb-4">
+              <div class="font-black text-xs text-cocoa-900 mb-2">🥬 所需食材（已对照冰箱库存）</div>
+              <div class="space-y-1.5">
+                ${(r.ingredients || []).map(ing => {
+                  const has = activeFridge.some(st => Utils.ingredientsMatch(st.name, ing.name));
+                  return `
+                    <div class="flex items-center justify-between text-xs font-bold">
+                      <span class="text-cocoa-700">${Utils.escapeHTML(ing.name)} <span class="text-cocoa-300">${ing.qty}${ing.unit}</span></span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] ${has ? 'bg-matcha-100 text-matcha-600' : 'bg-berry-100 text-berry-600'}">${has ? '冰箱已有' : '缺货'}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="mb-5">
+              <div class="font-black text-xs text-cocoa-900 mb-2">👩‍🍳 制作步骤</div>
+              <div class="space-y-2">
+                ${(r.steps || []).map((s, idx) => `
+                  <div class="flex gap-2.5 text-xs text-cocoa-700 leading-relaxed">
+                    <span class="w-5 h-5 rounded-full bg-berry-100 text-berry-600 font-black flex items-center justify-center shrink-0 text-[10px]">${idx + 1}</span>
+                    <span>${Utils.escapeHTML(s)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              ${missing.length > 0 ? `<button onclick="App.addMissingToShopping('${r.id}')" class="btn-spring py-2.5 rounded-xl bg-berry-500 text-white font-bold text-xs shadow-berry">缺货(${missing.length})加清单</button>` : `<button onclick="App.openLogModal({dishName:'${Utils.escapeHTML(r.name)}', cost:${r.cost}, method:'cook'})" class="btn-spring py-2.5 rounded-xl bg-matcha-500 text-white font-bold text-xs">标记已做·记账</button>`}
+              ${r.isPreset ? `<button onclick="App.cloneRecipeToMine('${r.id}')" class="btn-spring py-2.5 rounded-xl bg-butter-100 text-cocoa-900 font-bold text-xs">复制到我的菜谱</button>` : `<button onclick="App.openRecipeFormModal('${r.id}')" class="btn-spring py-2.5 rounded-xl bg-cream text-cocoa-700 font-bold text-xs">编辑菜谱</button>`}
+            </div>
+          </div>
+        `);
+      },
+
+      addMissingToShopping(recipeId) {
+        const r = this.state.recipes.find(x => x.id === recipeId);
+        if (!r) return;
+        const activeFridge = this.state.fridge.filter(i => i.status === 'active');
+        let added = 0;
+        (r.ingredients || []).forEach(ing => {
+          const has = activeFridge.some(st => Utils.ingredientsMatch(st.name, ing.name));
+          if (!has) {
+            this.state.shoppingList.push({
+              id: Utils.uid('sh'), name: ing.name, category: '蔬菜', qty: ing.qty || 1,
+              unit: ing.unit || '份', price: 0, checked: false
+            });
+            added++;
+          }
+        });
+        this.persist();
+        this.closeModal();
+        FanxiEngine.say('happy', `已把 ${added} 样缺少的食材加入购物清单啦！`);
+      },
+
+      cloneRecipeToMine(id) {
+        const r = this.state.recipes.find(x => x.id === id);
+        if (!r) return;
+        this.state.recipes.unshift({ ...JSON.parse(JSON.stringify(r)), id: Utils.uid('r'), isPreset: false, isFavorite: true });
+        this.persist();
+        this.recipesTab = 'mine';
+        this.closeModal();
+        this.renderCurrentPage();
+        FanxiEngine.say('holding', '这是新发现的美味！已收藏到你的菜谱啦~');
+      },
+
+      openRecipeFormModal(editId = null) {
+        const r = editId ? this.state.recipes.find(x => x.id === editId) : {
+          name: '', category: '家常菜', time: 15, cost: 15, tasteTags: [], ingredients: [], steps: [], illustrationType: 'home_dish'
+        };
+        this.openModal(`
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-black text-cocoa-900">${editId ? '编辑菜谱' : '✨ 添加我的菜谱'}</h3>
+              <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-cream text-cocoa-500">✕</button>
+            </div>
+            <div class="space-y-3 text-xs font-bold">
+              <input id="rf-id" type="hidden" value="${editId || ''}" />
+              <input id="rf-name" value="${Utils.escapeHTML(r.name)}" placeholder="菜谱名称 *" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-100 text-sm" />
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-cocoa-500 block mb-1">制作时间(分钟)</label>
+                  <input id="rf-time" type="number" value="${r.time}" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100" />
+                </div>
+                <div>
+                  <label class="text-cocoa-500 block mb-1">大概成本</label>
+                  <input id="rf-cost" type="number" value="${r.cost}" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100" />
+                </div>
+              </div>
+              <div>
+                <label class="text-cocoa-500 block mb-1">食材（每行一个，如：番茄 2 个）</label>
+                <textarea id="rf-ings" rows="3" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100">${(r.ingredients||[]).map(i=>`${i.name} ${i.qty} ${i.unit}`).join('\n')}</textarea>
+              </div>
+              <div>
+                <label class="text-cocoa-500 block mb-1">制作步骤（每行一步）</label>
+                <textarea id="rf-steps" rows="4" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100">${(r.steps||[]).join('\n')}</textarea>
+              </div>
+              <div>
+                <label class="text-cocoa-500 block mb-1">上传成品照片（可选，自动压缩）</label>
+                <input type="file" accept="image/*" id="rf-photo" class="w-full text-xs text-cocoa-500" />
+              </div>
+              <button onclick="App.saveRecipeForm()" class="w-full btn-spring py-3 rounded-2xl bg-berry-500 text-white font-black text-sm shadow-berry">保存菜谱</button>
+            </div>
+          </div>
+        `);
+      },
+      async saveRecipeForm() {
+        const name = document.getElementById('rf-name')?.value.trim();
+        if (!name) { FanxiEngine.say('thinking', '菜谱要有名字哦~'); return; }
+        const editId = document.getElementById('rf-id')?.value;
+        const ingredients = (document.getElementById('rf-ings').value || '').split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+          const p = line.split(/\s+/); return { name: p[0], qty: Number(p[1]) || 1, unit: p[2] || '份' };
+        });
+        const steps = (document.getElementById('rf-steps').value || '').split('\n').map(l => l.trim()).filter(Boolean);
+        let photo = null;
+        const fileInput = document.getElementById('rf-photo');
+        if (fileInput?.files?.[0]) {
+          try { photo = await Utils.compressImage(fileInput.files[0], 640, 0.78); } catch {}
+        }
+        const payload = {
+          name,
+          time: Number(document.getElementById('rf-time').value) || 15,
+          cost: Number(document.getElementById('rf-cost').value) || 10,
+          ingredients, steps
+        };
+        if (photo) payload.photo = photo;
+        if (editId) {
+          const idx = this.state.recipes.findIndex(x => x.id === editId);
+          if (idx >= 0) this.state.recipes[idx] = { ...this.state.recipes[idx], ...payload };
+        } else {
+          this.state.recipes.unshift({ id: Utils.uid('r'), isPreset: false, isFavorite: true, category: '家常菜', tasteTags: [], illustrationType: 'home_dish', ...payload });
+        }
+        this.recipesTab = 'mine';
+        this.persist();
+        this.closeModal();
+        this.renderCurrentPage();
+        FanxiEngine.say('holding', '这是新发现的美味！快收藏起来吧！');
+      },
+
+      /* =================================================================
+       * 12. PAGE 4: 冰箱食材管理 (fridge)
+       * ================================================================= */
+      renderFridgePage() {
+        const active = this.state.fridge.filter(i => i.status === 'active');
+        const expiring = active.filter(i => Utils.diffDays(i.expiryDate) >= 0 && Utils.diffDays(i.expiryDate) <= 3);
+        const expired = active.filter(i => Utils.diffDays(i.expiryDate) < 0);
+        const used = this.state.fridge.filter(i => i.status === 'used');
+
+        let shown = active;
+        if (this.fridgeFilter === 'expiring') shown = expiring;
+        else if (this.fridgeFilter === 'expired') shown = expired;
+        else if (this.fridgeFilter === 'used') shown = used;
+
+        // 基于冰箱食材智能匹配推荐菜品
+        const matchPool = this.fridgeExpiringOnly ? expiring : active;
+        const dishMatches = this.state.foods.map(f => {
+          const ings = f.ingredients || [];
+          const hit = ings.filter(ing => matchPool.some(st => Utils.ingredientsMatch(st.name, ing.name)));
+          return { food: f, hit, total: ings.length };
+        }).filter(x => x.hit.length > 0).sort((a, b) => (b.hit.length / Math.max(1, b.total)) - (a.hit.length / Math.max(1, a.total))).slice(0, 6);
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-2xl font-black text-cocoa-900">冰箱食材管理</h2>
+              <p class="text-xs font-bold text-cocoa-500 mt-0.5">库存一目了然，快过期食材优先帮你安排</p>
+            </div>
+            <button onclick="App.openFridgeFormModal()" class="btn-spring px-4 py-2.5 rounded-2xl bg-berry-500 text-white font-black text-xs shadow-berry">+ 添加食材</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-5">
+            <button onclick="App.fridgeFilter='active'; App.renderCurrentPage();" class="btn-spring px-4 py-2 rounded-full text-xs font-bold border ${this.fridgeFilter==='active'?'bg-cocoa-900 text-white border-cocoa-900':'bg-white text-cocoa-700 border-cocoa-100'}">全部库存 (${active.length})</button>
+            <button onclick="App.fridgeFilter='expiring'; App.renderCurrentPage();" class="btn-spring px-4 py-2 rounded-full text-xs font-bold border ${this.fridgeFilter==='expiring'?'bg-butter-300 text-cocoa-900 border-butter-400':'bg-white text-cocoa-700 border-cocoa-100'}">⚠️ 快过期 (${expiring.length})</button>
+            <button onclick="App.fridgeFilter='expired'; App.renderCurrentPage();" class="btn-spring px-4 py-2 rounded-full text-xs font-bold border ${this.fridgeFilter==='expired'?'bg-berry-500 text-white border-berry-500':'bg-white text-cocoa-700 border-cocoa-100'}">已过期 (${expired.length})</button>
+            <button onclick="App.fridgeFilter='used'; App.renderCurrentPage();" class="btn-spring px-4 py-2 rounded-full text-xs font-bold border ${this.fridgeFilter==='used'?'bg-matcha-500 text-white border-matcha-500':'bg-white text-cocoa-700 border-cocoa-100'}">已用完 (${used.length})</button>
+          </div>
+
+          ${shown.length === 0 ? `
+            <div class="journal-card p-8 text-center mb-6">
+              <div class="w-24 h-24 mx-auto mb-2">${renderFanxiSVG('happy', 96)}</div>
+              <h3 class="font-black text-cocoa-900 mb-1">${this.fridgeFilter === 'active' ? '冰箱还是空空的呀~' : '这个分类下暂时没有食材'}</h3>
+              <p class="text-xs text-cocoa-500 mb-4">录入你的真实食材，杋嘻就能帮你匹配今天能做什么好吃的！</p>
+              <div class="flex flex-wrap justify-center gap-2.5">
+                <button onclick="App.openFridgeFormModal()" class="btn-spring px-5 py-2.5 rounded-full bg-berry-500 text-white font-bold text-xs shadow-berry">添加第一个食材</button>
+                ${this.fridgeFilter === 'active' ? `<button onclick="App.loadDemoFridge()" class="btn-spring px-5 py-2.5 rounded-full bg-butter-100 text-cocoa-900 font-bold text-xs border border-butter-300/60">试用示例食材（鸡蛋/番茄/米饭）</button>` : ''}
+              </div>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+              ${shown.map(item => {
+                const diff = Utils.diffDays(item.expiryDate);
+                const badgeClass = item.status === 'used' ? 'bg-cream text-cocoa-300' : (diff < 0 ? 'bg-berry-100 text-berry-600' : (diff <= 3 ? 'bg-butter-100 text-cocoa-900' : 'bg-matcha-100 text-matcha-600'));
+                const badgeText = item.status === 'used' ? '已用完' : (diff < 0 ? `过期${Math.abs(diff)}天` : (diff === 0 ? '今天过期' : `剩${diff}天`));
+                return `
+                  <div class="journal-card p-4 flex flex-col justify-between">
+                    <div class="flex items-start justify-between mb-3">
+                      <div>
+                        <div class="font-black text-cocoa-900 text-sm">${Utils.escapeHTML(item.name)}</div>
+                        <div class="text-[11px] font-bold text-cocoa-500 mt-0.5">${item.category} · ${item.expiryDate}</div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badgeClass}">${badgeText}</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-cocoa-100/70">
+                      <div class="flex items-center gap-1.5">
+                        <button onclick="App.stepFridgeQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-cream font-black text-xs">-</button>
+                        <span class="text-xs font-black text-cocoa-900 min-w-[36px] text-center">${item.qty}${item.unit}</span>
+                        <button onclick="App.stepFridgeQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-cream font-black text-xs">+</button>
+                      </div>
+                      <div class="flex gap-1.5">
+                        <button onclick="App.toggleFridgeUsed('${item.id}')" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-matcha-100 text-[11px] font-bold text-cocoa-700">${item.status==='active'?'用完了':'放回'}</button>
+                        <button onclick="App.deleteFridgeItem('${item.id}')" class="px-2 py-1 rounded-lg bg-cream hover:bg-berry-50 text-[11px] font-bold text-cocoa-300">删</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+
+          <!-- 智能匹配推荐区 -->
+          <div class="journal-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="font-black text-cocoa-900 flex items-center gap-2"><span>✨</span><span>用现有食材可以做什么？</span></h3>
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-cocoa-700 cursor-pointer">
+                <input type="checkbox" ${this.fridgeExpiringOnly?'checked':''} onchange="App.fridgeExpiringOnly=this.checked; App.renderCurrentPage();" class="accent-[#F4728A]" />
+                <span>先吃快过期食材模式</span>
+              </label>
+            </div>
+            ${dishMatches.length === 0 ? `<p class="text-xs text-cocoa-500 font-bold">添加一些常见食材（如番茄、鸡蛋、米饭），这里就会自动为你推荐菜品！</p>` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${dishMatches.map(({ food, hit, total }) => `
+                  <div class="p-3 rounded-2xl bg-cream/80 border border-cocoa-100 flex items-center gap-3">
+                    ${renderDishArt(food, 'w-12 h-12')}
+                    <div class="flex-1 min-w-0">
+                      <div class="font-black text-cocoa-900 text-xs truncate">${Utils.escapeHTML(food.name)}</div>
+                      <div class="text-[10px] font-bold text-matcha-600 mt-0.5">匹配 ${hit.length}/${total} · ${hit.map(x=>x.name).join('、')}</div>
+                    </div>
+                    <button onclick="App.openAssignMealModal('${food.id}')" class="btn-spring px-2.5 py-1.5 rounded-xl bg-white border border-cocoa-100 text-[10px] font-bold text-berry-500">安排</button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      loadDemoFridge() {
+        const today = Utils.todayStr();
+        const demos = [
+          { name: '番茄', category: '蔬菜', qty: 3, unit: '个', days: 2 },
+          { name: '鸡蛋', category: '蛋奶', qty: 6, unit: '个', days: 10 },
+          { name: '米饭', category: '主食', qty: 2, unit: '碗', days: 1 },
+          { name: '草莓', category: '水果', qty: 1, unit: '盒', days: 2 }
+        ];
+        demos.forEach(d => {
+          this.state.fridge.push({
+            id: Utils.uid('fr'), name: d.name, category: d.category, qty: d.qty, unit: d.unit,
+            purchaseDate: today, expiryDate: Utils.addDays(today, d.days), status: 'active'
+          });
+        });
+        this.persist();
+        this.renderCurrentPage();
+        FanxiEngine.say('excited', '已放入示例食材，快看下方推荐的番茄炒蛋盖饭吧！');
+      },
+
+      openFridgeFormModal() {
+        const today = Utils.todayStr();
+        this.openModal(`
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-black text-cocoa-900">🧊 添加冰箱食材</h3>
+              <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-cream text-cocoa-500">✕</button>
+            </div>
+            <div class="space-y-3 text-xs font-bold">
+              <input id="fr-name" placeholder="食材名称（例如：番茄）*" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-100 text-sm" />
+              <div class="grid grid-cols-3 gap-2">
+                <select id="fr-cat" onchange="App.autoSuggestExpiry()" class="px-2 py-2.5 rounded-xl bg-cream border border-cocoa-100">
+                  ${FRIDGE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+                <input id="fr-qty" type="number" min="1" value="1" class="px-3 py-2.5 rounded-xl bg-cream border border-cocoa-100" />
+                <input id="fr-unit" value="份" placeholder="单位" class="px-3 py-2.5 rounded-xl bg-cream border border-cocoa-100" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-cocoa-500 block mb-1">购买日期</label>
+                  <input id="fr-buy" type="date" value="${today}" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100" />
+                </div>
+                <div>
+                  <label class="text-cocoa-500 block mb-1">保质期至</label>
+                  <input id="fr-exp" type="date" value="${Utils.addDays(today, 5)}" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100" />
+                </div>
+              </div>
+              <button onclick="App.saveFridgeItem()" class="w-full btn-spring py-3 rounded-2xl bg-berry-500 text-white font-black text-sm shadow-berry">放入冰箱</button>
+            </div>
+          </div>
+        `, 'max-w-sm');
+      },
+      autoSuggestExpiry() {
+        const cat = document.getElementById('fr-cat')?.value;
+        const buy = document.getElementById('fr-buy')?.value || Utils.todayStr();
+        const days = SHELF_LIFE_DEFAULTS[cat] || 7;
+        const expEl = document.getElementById('fr-exp');
+        if (expEl) expEl.value = Utils.addDays(buy, days);
+      },
+      saveFridgeItem() {
+        const name = document.getElementById('fr-name')?.value.trim();
+        if (!name) { FanxiEngine.say('thinking', '要填写食材名称哦！'); return; }
+        this.state.fridge.unshift({
+          id: Utils.uid('fr'), name,
+          category: document.getElementById('fr-cat').value,
+          qty: Number(document.getElementById('fr-qty').value) || 1,
+          unit: document.getElementById('fr-unit').value.trim() || '份',
+          purchaseDate: document.getElementById('fr-buy').value,
+          expiryDate: document.getElementById('fr-exp').value,
+          status: 'active'
+        });
+        this.persist();
+        this.closeModal();
+        this.renderCurrentPage();
+        FanxiEngine.say('happy', `「${name}」已经乖乖放进冰箱啦！`);
+      },
+      stepFridgeQty(id, delta) {
+        const item = this.state.fridge.find(x => x.id === id);
+        if (!item) return;
+        item.qty = Math.max(0, Number(item.qty) + delta);
+        if (item.qty === 0) item.status = 'used';
+        this.persist();
+        this.renderCurrentPage();
+      },
+      toggleFridgeUsed(id) {
+        const item = this.state.fridge.find(x => x.id === id);
+        if (!item) return;
+        item.status = item.status === 'active' ? 'used' : 'active';
+        if (item.status === 'active' && item.qty === 0) item.qty = 1;
+        this.persist();
+        this.renderCurrentPage();
+      },
+      deleteFridgeItem(id) {
+        this.state.fridge = this.state.fridge.filter(x => x.id !== id);
+        this.persist();
+        this.renderCurrentPage();
+      },
+
+      /* =================================================================
+       * 13. PAGE 5: 一周饮食规划 (weekly)
+       * ================================================================= */
+      renderWeeklyPage() {
+        const dates = Utils.getWeekDates(this.activeWeekKey);
+        const cur = this.state.settings.currency;
+        const wkBudget = Number(this.state.settings.weeklyBudget) || 500;
+        let weekTotal = 0;
+        let filledSlots = 0;
+        dates.forEach(d => {
+          const p = this.getDayPlan(d);
+          ['breakfast', 'lunch', 'dinner'].forEach(s => {
+            const f = this.getFoodById(p[s]);
+            if (f) { weekTotal += Number(f.price) || 0; filledSlots++; }
+          });
+        });
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-2xl font-black text-cocoa-900">一周饮食规划</h2>
+              <p class="text-xs font-bold text-cocoa-500 mt-0.5">${dates[0]} 至 ${dates[6]} · 与首页实时联动</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="App.activeWeekKey=Utils.addDays(App.activeWeekKey,-7); App.renderCurrentPage();" class="btn-spring px-3 py-2 rounded-xl bg-white border border-cocoa-100 text-xs font-bold">◀ 上周</button>
+              <button onclick="App.activeWeekKey=Utils.getMonday(); App.renderCurrentPage();" class="btn-spring px-3 py-2 rounded-xl bg-berry-50 border border-berry-200 text-xs font-bold text-berry-600">本周</button>
+              <button onclick="App.activeWeekKey=Utils.addDays(App.activeWeekKey,7); App.renderCurrentPage();" class="btn-spring px-3 py-2 rounded-xl bg-white border border-cocoa-100 text-xs font-bold">下周 ▶</button>
+            </div>
+          </div>
+
+          <div class="journal-card p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-4 text-xs font-bold">
+              <div><span class="text-cocoa-500">已规划：</span><span class="text-cocoa-900 font-black">${filledSlots}/21 餐</span></div>
+              <div><span class="text-cocoa-500">预计花费：</span><span class="font-black ${weekTotal>wkBudget?'text-berry-500':'text-matcha-600'}">${Utils.formatMoney(weekTotal, cur)}</span> / ${Utils.formatMoney(wkBudget, cur)}</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="App.autoGenerateWeek()" class="btn-spring px-4 py-2 rounded-full bg-butter-100 hover:bg-butter-200 text-cocoa-900 font-black text-xs border border-butter-300/60">✨ 自动生成一周</button>
+              <button onclick="App.generateShoppingFromWeek()" class="btn-spring px-4 py-2 rounded-full bg-berry-500 text-white font-black text-xs shadow-berry">🛒 生成购物清单</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            ${dates.map((d, idx) => {
+              const p = this.getDayPlan(d);
+              const isToday = d === Utils.todayStr();
+              return `
+                <div class="journal-card p-4 ${isToday ? 'ring-2 ring-berry-300' : ''}">
+                  <div class="flex items-center justify-between mb-3 pb-2 border-b border-cocoa-100/70">
+                    <div>
+                      <span class="font-black text-cocoa-900 text-sm">${Utils.getShortDayCN(idx)}</span>
+                      <span class="text-[11px] font-bold text-cocoa-300 ml-1">${d.slice(5)}</span>
+                    </div>
+                    ${isToday ? `<span class="px-2 py-0.5 rounded-full bg-berry-100 text-berry-600 text-[10px] font-black">今天</span>` : ''}
+                  </div>
+                  <div class="space-y-2.5">
+                    ${['breakfast', 'lunch', 'dinner'].map(slot => {
+                      const f = this.getFoodById(p[slot]);
+                      return `
+                        <div class="flex items-center gap-2 p-2 rounded-xl bg-cream/70">
+                          <span class="text-sm shrink-0">${MEAL_SLOTS[slot].emoji}</span>
+                          ${f ? `
+                            <div class="flex-1 min-w-0">
+                              <div class="text-xs font-bold text-cocoa-900 truncate">${Utils.escapeHTML(f.name)}</div>
+                              <div class="text-[10px] text-cocoa-300">${Utils.formatMoney(f.price, cur)}</div>
+                            </div>
+                            <button onclick="App.rerollSingleSlot('${d}','${slot}')" class="text-xs opacity-60 hover:opacity-100" title="换一个">🔄</button>
+                          ` : `
+                            <button onclick="App.openPickFoodModal('${d}','${slot}')" class="flex-1 text-left text-[11px] font-bold text-cocoa-300 hover:text-berry-500">+ 安排${MEAL_SLOTS[slot].label}</button>
+                          `}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      },
+
+      autoGenerateWeek() {
+        const dates = Utils.getWeekDates(this.activeWeekKey);
+        const pool = [...this.state.foods];
+        let prevDaySet = new Set();
+        dates.forEach(d => {
+          const daySet = new Set();
+          ['breakfast', 'lunch', 'dinner'].forEach(slot => {
+            const cands = pool.filter(f => !prevDaySet.has(f.id) && !daySet.has(f.id));
+            const pick = (cands.length ? cands : pool)[Math.floor(Math.random() * (cands.length || pool.length))];
+            if (pick) {
+              daySet.add(pick.id);
+              this.setMealSlot(d, slot, pick.id);
+            }
+          });
+          prevDaySet = daySet;
+        });
+        this.renderCurrentPage();
+        FanxiEngine.say('excited', '好棒！这一周的菜单已经帮你规划得明明白白啦！');
+      },
+
+      generateShoppingFromWeek() {
+        const dates = Utils.getWeekDates(this.activeWeekKey);
+        const map = new Map();
+        const activeFridge = this.state.fridge.filter(i => i.status === 'active');
+        dates.forEach(d => {
+          const p = this.getDayPlan(d);
+          ['breakfast', 'lunch', 'dinner'].forEach(slot => {
+            const f = this.getFoodById(p[slot]);
+            if (!f) return;
+            (f.ingredients || []).forEach(ing => {
+              const hasInFridge = activeFridge.some(st => Utils.ingredientsMatch(st.name, ing.name));
+              if (hasInFridge) return;
+              const key = `${ing.name}_${ing.unit}`;
+              if (map.has(key)) {
+                map.get(key).qty += Number(ing.qty) || 1;
+              } else {
+                map.set(key, { name: ing.name, category: '蔬菜', qty: Number(ing.qty) || 1, unit: ing.unit || '份', price: 0, checked: false });
+              }
+            });
+          });
+        });
+        let added = 0;
+        map.forEach(val => {
+          this.state.shoppingList.push({ id: Utils.uid('sh'), ...val });
+          added++;
+        });
+        this.persist();
+        FanxiEngine.say('happy', `已从本周菜单合并提取 ${added} 项缺少的食材！`);
+        this.navigate('shopping');
+      },
+
+      /* =================================================================
+       * 14. PAGE 6: 购物清单 (shopping)
+       * ================================================================= */
+      renderShoppingPage() {
+        const total = this.state.shoppingList.length;
+        const checkedCount = this.state.shoppingList.filter(i => i.checked).length;
+        const estSum = this.state.shoppingList.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const list = this.state.shoppingList.filter(i => {
+          if (this.shoppingFilter === 'todo') return !i.checked;
+          if (this.shoppingFilter === 'done') return i.checked;
+          return true;
+        });
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-2xl font-black text-cocoa-900">购物清单</h2>
+              <p class="text-xs font-bold text-cocoa-500 mt-0.5">已购 ${checkedCount}/${total} 项 · 预计采购 ${Utils.formatMoney(estSum, this.state.settings.currency)}</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="App.moveCheckedToFridge()" class="btn-spring px-4 py-2 rounded-full bg-matcha-100 text-matcha-600 font-bold text-xs">🧊 已购放入冰箱</button>
+              <button onclick="App.clearCheckedShopping()" class="btn-spring px-3 py-2 rounded-full bg-cream text-cocoa-500 font-bold text-xs border border-cocoa-100">清空已购</button>
+            </div>
+          </div>
+
+          <div class="journal-card p-4 mb-5 flex flex-col sm:flex-row gap-2.5">
+            <input id="sh-name" placeholder="手动添加食材/物品…" class="flex-1 px-4 py-2.5 rounded-xl bg-cream border border-cocoa-100 text-sm font-bold" />
+            <div class="flex gap-2">
+              <input id="sh-qty" type="number" min="1" value="1" class="w-16 px-2 py-2.5 rounded-xl bg-cream border border-cocoa-100 text-sm font-bold text-center" />
+              <input id="sh-unit" value="份" class="w-16 px-2 py-2.5 rounded-xl bg-cream border border-cocoa-100 text-sm font-bold text-center" />
+              <button onclick="App.addManualShopping()" class="btn-spring px-5 py-2.5 rounded-xl bg-berry-500 text-white font-black text-xs shadow-berry">添加</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2 mb-4">
+            <button onclick="App.shoppingFilter='all'; App.renderCurrentPage();" class="px-3.5 py-1.5 rounded-full text-xs font-bold border ${this.shoppingFilter==='all'?'bg-cocoa-900 text-white border-cocoa-900':'bg-white border-cocoa-100'}">全部 (${total})</button>
+            <button onclick="App.shoppingFilter='todo'; App.renderCurrentPage();" class="px-3.5 py-1.5 rounded-full text-xs font-bold border ${this.shoppingFilter==='todo'?'bg-berry-500 text-white border-berry-500':'bg-white border-cocoa-100'}">待购买 (${total - checkedCount})</button>
+            <button onclick="App.shoppingFilter='done'; App.renderCurrentPage();" class="px-3.5 py-1.5 rounded-full text-xs font-bold border ${this.shoppingFilter==='done'?'bg-matcha-500 text-white border-matcha-500':'bg-white border-cocoa-100'}">已购买 (${checkedCount})</button>
+          </div>
+
+          ${list.length === 0 ? `
+            <div class="journal-card p-10 text-center">
+              <div class="w-20 h-20 mx-auto mb-2">${renderFanxiSVG('happy', 80)}</div>
+              <div class="font-black text-cocoa-900">清单空空的，去逛超市前再来整理吧~</div>
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              ${list.map(item => `
+                <div class="journal-card p-3.5 flex items-center gap-3">
+                  <input type="checkbox" ${item.checked?'checked':''} onchange="App.toggleShoppingCheck('${item.id}')" class="w-5 h-5 accent-[#F4728A] cursor-pointer" />
+                  <div class="flex-1 min-w-0 ${item.checked?'line-through opacity-50':''}">
+                    <div class="font-bold text-sm text-cocoa-900">${Utils.escapeHTML(item.name)}</div>
+                    <div class="text-[11px] font-bold text-cocoa-500">${item.qty} ${Utils.escapeHTML(item.unit)}</div>
+                  </div>
+                  <button onclick="App.deleteShoppingItem('${item.id}')" class="text-xs text-cocoa-300 hover:text-berry-500 px-2">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        `;
+      },
+
+      addManualShopping() {
+        const name = document.getElementById('sh-name')?.value.trim();
+        if (!name) return;
+        this.state.shoppingList.unshift({
+          id: Utils.uid('sh'), name, category: '其他',
+          qty: Number(document.getElementById('sh-qty').value) || 1,
+          unit: document.getElementById('sh-unit').value.trim() || '份',
+          price: 0, checked: false
+        });
+        this.persist();
+        this.renderCurrentPage();
+      },
+      toggleShoppingCheck(id) {
+        const item = this.state.shoppingList.find(x => x.id === id);
+        if (!item) return;
+        item.checked = !item.checked;
+        this.persist();
+        this.renderCurrentPage();
+      },
+      deleteShoppingItem(id) {
+        this.state.shoppingList = this.state.shoppingList.filter(x => x.id !== id);
+        this.persist();
+        this.renderCurrentPage();
+      },
+      clearCheckedShopping() {
+        this.state.shoppingList = this.state.shoppingList.filter(x => !x.checked);
+        this.persist();
+        this.renderCurrentPage();
+      },
+      moveCheckedToFridge() {
+        const done = this.state.shoppingList.filter(x => x.checked);
+        if (done.length === 0) { FanxiEngine.say('thinking', '先勾选已经买好的物品哦！'); return; }
+        const today = Utils.todayStr();
+        done.forEach(item => {
+          this.state.fridge.unshift({
+            id: Utils.uid('fr'), name: item.name, category: item.category || '其他',
+            qty: item.qty, unit: item.unit, purchaseDate: today, expiryDate: Utils.addDays(today, 7), status: 'active'
+          });
+        });
+        this.state.shoppingList = this.state.shoppingList.filter(x => !x.checked);
+        this.persist();
+        this.renderCurrentPage();
+        FanxiEngine.say('excited', `太棒啦！${done.length} 样食材已经放进冰箱库存了！`);
+      },
+
+      /* =================================================================
+       * 15. PAGE 7: 饮食记录与统计 (records) - 绝对零假数据
+       * ================================================================= */
+      renderRecordsPage() {
+        const cur = this.state.settings.currency;
+        const logs = this.state.logs;
+        const monday = Utils.getMonday();
+        const weekLogs = logs.filter(l => l.date >= monday);
+        const weekSpend = weekLogs.reduce((s, l) => s + (Number(l.cost) || 0), 0);
+        const monthLogs = logs.filter(l => l.date.startsWith(this.statsMonth));
+        const monthSpend = monthLogs.reduce((s, l) => s + (Number(l.cost) || 0), 0);
+
+        // 统计最常吃
+        const countMap = {};
+        const methodMap = { cook: 0, takeout: 0, dineout: 0 };
+        logs.forEach(l => {
+          countMap[l.dishName] = (countMap[l.dishName] || 0) + 1;
+          methodMap[l.method] = (methodMap[l.method] || 0) + 1;
+        });
+        const topDish = Object.entries(countMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '暂无记录';
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-2xl font-black text-cocoa-900">饮食记录与统计</h2>
+              <p class="text-xs font-bold text-cocoa-500 mt-0.5">只记录真实吃下的每一餐 · 无任何预设假数据</p>
+            </div>
+            <div class="flex gap-2">
+              <div class="inline-flex p-1 rounded-2xl bg-white border border-cocoa-100">
+                <button onclick="App.recordsTab='logs'; App.renderCurrentPage();" class="px-3.5 py-1.5 rounded-xl text-xs font-black ${this.recordsTab==='logs'?'bg-berry-500 text-white':'text-cocoa-500'}">记录</button>
+                <button onclick="App.recordsTab='stats'; App.renderCurrentPage();" class="px-3.5 py-1.5 rounded-xl text-xs font-black ${this.recordsTab==='stats'?'bg-berry-500 text-white':'text-cocoa-500'}">统计</button>
+              </div>
+              <button onclick="App.openLogModal()" class="btn-spring px-4 py-2 rounded-2xl bg-berry-500 text-white font-black text-xs shadow-berry">+ 记一顿</button>
+            </div>
+          </div>
+
+          ${logs.length === 0 ? `
+            <div class="journal-card p-10 text-center">
+              <div class="w-24 h-24 mx-auto mb-3">${renderFanxiSVG('eating', 96)}</div>
+              <h3 class="font-black text-cocoa-900 mb-1">还没有任何饮食记录呢</h3>
+              <p class="text-xs text-cocoa-500 mb-4">记下第一顿饭后，杋嘻就会为你画出漂亮的花费与口味图表哦！</p>
+              <button onclick="App.openLogModal()" class="btn-spring px-6 py-2.5 rounded-full bg-berry-500 text-white font-bold text-xs shadow-berry">记下第一顿饭</button>
+            </div>
+          ` : this.recordsTab === 'logs' ? `
+            <div class="space-y-3">
+              ${logs.map(l => `
+                <div class="journal-card p-4 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-cream border border-cocoa-100 flex items-center justify-center text-xl shrink-0">${MEAL_SLOTS[l.slot]?.emoji || '🍽️'}</div>
+                    <div class="min-w-0">
+                      <div class="font-black text-cocoa-900 text-sm truncate">${Utils.escapeHTML(l.dishName)}</div>
+                      <div class="text-[11px] font-bold text-cocoa-500 mt-0.5">${l.date} · ${DINING_METHODS[l.method]?.label || '其他'} · ${'🍓'.repeat(l.rating || 3)}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-black text-berry-500 text-sm">${Utils.formatMoney(l.cost, cur)}</span>
+                    <button onclick="App.deleteLog('${l.id}')" class="text-xs text-cocoa-300 hover:text-berry-500 px-1">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : (() => {
+            // 近7日花费 SVG 柱状图
+            const last7 = Array.from({ length: 7 }, (_, i) => Utils.addDays(Utils.todayStr(), i - 6));
+            const dayVals = last7.map(d => logs.filter(l => l.date === d).reduce((s, l) => s + (Number(l.cost) || 0), 0));
+            const maxVal = Math.max(10, ...dayVals);
+            return `
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+                <div class="journal-card p-4"><div class="text-[11px] font-bold text-cocoa-500">本周花费</div><div class="text-xl font-black text-cocoa-900 mt-1">${Utils.formatMoney(weekSpend, cur)}</div></div>
+                <div class="journal-card p-4"><div class="text-[11px] font-bold text-cocoa-500">本月花费</div><div class="text-xl font-black text-berry-500 mt-1">${Utils.formatMoney(monthSpend, cur)}</div></div>
+                <div class="journal-card p-4"><div class="text-[11px] font-bold text-cocoa-500">累计记录</div><div class="text-xl font-black text-matcha-600 mt-1">${logs.length} 餐</div></div>
+                <div class="journal-card p-4"><div class="text-[11px] font-bold text-cocoa-500">最常吃</div><div class="text-base font-black text-cocoa-900 mt-1 truncate">${Utils.escapeHTML(topDish)}</div></div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="journal-card p-5">
+                  <h3 class="font-black text-cocoa-900 text-sm mb-4">近 7 日花费趋势</h3>
+                  <svg viewBox="0 0 320 150" class="w-full h-40">
+                    ${dayVals.map((v, i) => {
+                      const barH = Math.round((v / maxVal) * 95);
+                      const x = 18 + i * 44;
+                      const y = 120 - barH;
+                      return `
+                        <rect x="${x}" y="${y}" width="26" height="${Math.max(4, barH)}" rx="8" fill="${v > 0 ? '#F4728A' : '#F6E6DC'}"/>
+                        <text x="${x + 13}" y="138" text-anchor="middle" font-size="10" fill="#8B6A53" font-weight="700">${last7[i].slice(8)}</text>
+                        ${v > 0 ? `<text x="${x + 13}" y="${y - 5}" text-anchor="middle" font-size="9" fill="#533827" font-weight="800">${Math.round(v)}</text>` : ''}
+                      `;
+                    }).join('')}
+                  </svg>
+                </div>
+                <div class="journal-card p-5">
+                  <h3 class="font-black text-cocoa-900 text-sm mb-4">用餐方式分布</h3>
+                  <div class="space-y-3 mt-6">
+                    ${['cook', 'takeout', 'dineout'].map(m => {
+                      const pct = Math.round(((methodMap[m] || 0) / Math.max(1, logs.length)) * 100);
+                      const barCol = m === 'cook' ? 'bg-matcha-500' : (m === 'takeout' ? 'bg-berry-500' : 'bg-butter-300');
+                      return `
+                        <div>
+                          <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>${DINING_METHODS[m].emoji} ${DINING_METHODS[m].label}</span>
+                            <span>${methodMap[m]} 餐 (${pct}%)</span>
+                          </div>
+                          <div class="w-full h-3 bg-cream rounded-full overflow-hidden">
+                            <div class="h-full ${barCol} rounded-full" style="width:${pct}%"></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+          })()}
+        `;
+      },
+
+      openLogModal(preset = {}) {
+        const f = preset.foodId ? this.getFoodById(preset.foodId) : null;
+        this.openModal(`
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-black text-cocoa-900">📝 记录这一顿</h3>
+              <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-cream text-cocoa-500">✕</button>
+            </div>
+            <div class="space-y-3 text-xs font-bold">
+              <input id="lg-name" value="${Utils.escapeHTML(preset.dishName || f?.name || '')}" placeholder="吃了什么好吃的？*" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-cocoa-100 text-sm" />
+              <div class="grid grid-cols-2 gap-3">
+                <input id="lg-date" type="date" value="${preset.date || Utils.todayStr()}" class="px-3 py-2 rounded-xl bg-cream border border-cocoa-100" />
+                <select id="lg-slot" class="px-3 py-2 rounded-xl bg-cream border border-cocoa-100">
+                  <option value="breakfast" ${preset.slot==='breakfast'?'selected':''}>🌅 早餐</option>
+                  <option value="lunch" ${preset.slot==='lunch'?'selected':''}>☀️ 午餐</option>
+                  <option value="dinner" ${preset.slot==='dinner'?'selected':''}>🌙 晚餐</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-cocoa-500 block mb-1">实际花费</label>
+                  <input id="lg-cost" type="number" min="0" value="${preset.cost ?? f?.price ?? 20}" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100" />
+                </div>
+                <div>
+                  <label class="text-cocoa-500 block mb-1">用餐方式</label>
+                  <select id="lg-method" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100">
+                    <option value="cook" ${(preset.method||f?.diningMethod)==='cook'?'selected':''}>自己做</option>
+                    <option value="takeout" ${(preset.method||f?.diningMethod)==='takeout'?'selected':''}>外卖</option>
+                    <option value="dineout" ${(preset.method||f?.diningMethod)==='dineout'?'selected':''}>餐厅</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="text-cocoa-500 block mb-1">满意度评分 (1-5)</label>
+                <select id="lg-rating" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100">
+                  <option value="5">🍓🍓🍓🍓🍓 超满足！</option>
+                  <option value="4" selected>🍓🍓🍓🍓 很好吃</option>
+                  <option value="3">🍓🍓🍓 还不错</option>
+                  <option value="2">🍓🍓 一般般</option>
+                  <option value="1">🍓 下次不吃了</option>
+                </select>
+              </div>
+              <button onclick="App.saveLogForm()" class="w-full btn-spring py-3 rounded-2xl bg-berry-500 text-white font-black text-sm shadow-berry">保存记录</button>
+            </div>
+          </div>
+        `, 'max-w-sm');
+      },
+      saveLogForm() {
+        const name = document.getElementById('lg-name')?.value.trim();
+        if (!name) { FanxiEngine.say('thinking', '要写下吃了什么哦！'); return; }
+        this.state.logs.unshift({
+          id: Utils.uid('lg'),
+          dishName: name,
+          date: document.getElementById('lg-date').value,
+          slot: document.getElementById('lg-slot').value,
+          cost: Number(document.getElementById('lg-cost').value) || 0,
+          method: document.getElementById('lg-method').value,
+          rating: Number(document.getElementById('lg-rating').value) || 4
+        });
+        this.persist();
+        this.closeModal();
+        this.renderCurrentPage();
+        FanxiEngine.say('eating', '好好吃饭，心情也会变甜甜的！');
+      },
+      deleteLog(id) {
+        this.state.logs = this.state.logs.filter(x => x.id !== id);
+        this.persist();
+        this.renderCurrentPage();
+      },
+
+      /* =================================================================
+       * 16. 全局设置与数据备份模态框
+       * ================================================================= */
+      openSettingsModal() {
+        this.openModal(`
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-black text-cocoa-900">⚙️ 设置与数据备份</h3>
+              <button onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-cream text-cocoa-500">✕</button>
+            </div>
+            <div class="space-y-4 text-xs font-bold">
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-cocoa-500 block mb-1">货币</label>
+                  <select id="st-cur" class="w-full px-2 py-2 rounded-xl bg-cream border border-cocoa-100">
+                    ${Object.entries(CURRENCIES).map(([k, v]) => `<option value="${k}" ${this.state.settings.currency===k?'selected':''}>${v.symbol} ${k}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-cocoa-500 block mb-1">日预算</label>
+                  <input id="st-daily" type="number" value="${this.state.settings.dailyBudget}" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100" />
+                </div>
+                <div>
+                  <label class="text-cocoa-500 block mb-1">周预算</label>
+                  <input id="st-weekly" type="number" value="${this.state.settings.weeklyBudget}" class="w-full px-3 py-2 rounded-xl bg-cream border border-cocoa-100" />
+                </div>
+              </div>
+              <button onclick="App.saveSettings()" class="w-full btn-spring py-2.5 rounded-xl bg-berry-500 text-white font-black">保存基础设置</button>
+
+              <div class="pt-3 border-t border-cocoa-100 space-y-2">
+                <div class="text-cocoa-900 font-black">💾 数据导出与恢复</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="App.exportJSON()" class="btn-spring py-2.5 rounded-xl bg-butter-100 text-cocoa-900 font-bold">导出 JSON 备份</button>
+                  <button onclick="document.getElementById('import-json-input').click()" class="btn-spring py-2.5 rounded-xl bg-cream border border-cocoa-100 text-cocoa-700 font-bold">导入 JSON 恢复</button>
+                </div>
+                <button onclick="App.exportLogsCSV()" class="w-full btn-spring py-2.5 rounded-xl bg-matcha-100 text-matcha-600 font-bold">导出饮食记录 CSV (Excel)</button>
+              </div>
+
+              <div class="pt-3 border-t border-cocoa-100">
+                <button onclick="App.resetAllData()" class="w-full btn-spring py-2.5 rounded-xl bg-berry-50 text-berry-600 font-bold">🗑️ 清空并恢复初始状态</button>
+              </div>
+            </div>
+          </div>
+        `, 'max-w-md');
+      },
+      saveSettings() {
+        this.state.settings.currency = document.getElementById('st-cur').value;
+        this.state.settings.dailyBudget = Number(document.getElementById('st-daily').value) || 80;
+        this.state.settings.weeklyBudget = Number(document.getElementById('st-weekly').value) || 500;
+        this.persist();
+        this.closeModal();
+        this.renderCurrentPage();
+        FanxiEngine.say('happy', '设置已保存好啦！');
+      },
+      exportJSON() {
+        const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `fanxi-food-planner-${Utils.todayStr()}.json`;
+        a.click();
+        FanxiEngine.say('happy', '备份文件已经开始下载啦！');
+      },
+      handleImportJSON(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!data.foods || !data.settings) throw new Error('格式无效');
+            this.state = data;
+            await this.persist();
+            this.closeModal();
+            this.renderCurrentPage();
+            FanxiEngine.say('excited', '备份恢复成功！欢迎回来~');
+          } catch {
+            FanxiEngine.say('sad', '备份文件格式好像不太对哦…');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      },
+      exportLogsCSV() {
+        const rows = [['日期', '餐次', '菜品', '花费', '方式', '评分']];
+        this.state.logs.forEach(l => rows.push([l.date, l.slot, l.dishName, l.cost, l.method, l.rating]));
+        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `fanxi-diet-logs-${Utils.todayStr()}.csv`;
+        a.click();
+      },
+      resetAllData() {
+        this.confirmDialog('确定清空全部数据？', '将清空冰箱、记录、周菜单与自定义食物，恢复到干净初始状态。', async () => {
+          this.state = this.createDefaultState();
+          await this.persist();
+          this.renderCurrentPage();
+          FanxiEngine.say('happy', '已经焕然一新啦，我们重新开始记录吧！');
+        }, '确认清空');
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
